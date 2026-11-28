@@ -22,14 +22,14 @@ function renderApp(path = '/') {
 }
 
 describe('screen flow', () => {
-  it('starts on the welcome screen with a Let’s Play button', () => {
+  it('starts on the welcome screen with a Quick match button', () => {
     renderApp()
-    expect(screen.getByRole('link', { name: /let.s play/i })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /quick match/i })).toBeInTheDocument()
   })
 
   it('walks Start → Teams → Line ups → Match, enabling Next only once two teams are chosen', () => {
     renderApp()
-    fireEvent.click(screen.getByRole('link', { name: /let.s play/i }))
+    fireEvent.click(screen.getByRole('link', { name: /quick match/i }))
 
     const next = screen.getByRole('button', { name: 'Next: Line Ups' })
     expect(next).toBeDisabled()
@@ -46,7 +46,7 @@ describe('screen flow', () => {
 
   it('plays the teams that were selected, not a fixed pairing', async () => {
     renderApp()
-    fireEvent.click(screen.getByRole('link', { name: /let.s play/i }))
+    fireEvent.click(screen.getByRole('link', { name: /quick match/i }))
     expect(
       within(screen.getByRole('group', { name: 'Team 1' })).getAllByRole('button'),
     ).toHaveLength(16)
@@ -61,7 +61,7 @@ describe('screen flow', () => {
 
   it('lets the formation be changed on the line ups screen and plays that XI', async () => {
     renderApp()
-    fireEvent.click(screen.getByRole('link', { name: /let.s play/i }))
+    fireEvent.click(screen.getByRole('link', { name: /quick match/i }))
     fireEvent.click(within(screen.getByRole('group', { name: 'Team 1' })).getByText('Brazil'))
     fireEvent.click(within(screen.getByRole('group', { name: 'Team 2' })).getByText('France'))
     fireEvent.click(screen.getByRole('button', { name: 'Next: Line Ups' }))

@@ -1,0 +1,52 @@
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { MemoryRouter } from 'react-router-dom'
+import { beforeEach, describe, expect, it } from 'vitest'
+import App from '../App'
+
+function renderApp(path: string) {
+  return render(
+    <MemoryRouter initialEntries={[path]}>
+      <App />
+    </MemoryRouter>,
+  )
+}
+
+describe('tournament start and hub', () => {
+  beforeEach(() => localStorage.clear())
+
+  it('redirects the hub to the new tournament screen when none is saved', () => {
+    renderApp('/tournament')
+    expect(screen.getByRole('heading', { name: 'New tournament' })).toBeInTheDocument()
+  })
+
+  it('starts a tournament, shows the next fixture and restores it after a refresh', () => {
+    const first = renderApp('/tournament/new')
+    expect(screen.getAllByRole('heading', { level: 2 })).toHaveLength(4)
+    fireEvent.click(screen.getByRole('button', { name: 'Start tournament' }))
+    expect(screen.getByText(/Next match · Group A, Matchday 1/)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Play next match' })).toBeInTheDocument()
+    first.unmount()
+
+    renderApp('/tournament')
+    expect(screen.getByText(/Next match · Group A, Matchday 1/)).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('tab', { name: 'Groups' }))
+    expect(screen.getAllByRole('table')).toHaveLength(4)
+    fireEvent.click(screen.getByRole('tab', { name: 'Bracket' }))
+    expect(screen.getAllByText('To be decided')).toHaveLength(7)
+  })
+
+  it('auto-simulates a match and moves on to the next fixture', async () => {
+    renderApp('/tournament/new')
+    fireEvent.change(screen.getByLabelText('Half length'), { target: { value: '30' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Start tournament' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Auto-simulate this match' }))
+    await waitFor(() => expect(screen.getAllByText(/^\d+ – \d+/)).toHaveLength(1))
+    expect(screen.queryByRole('status')).not.toBeInTheDocument()
+  })
+
+  it('offers Quick match and Tournament on the start screen', () => {
+    renderApp('/')
+    expect(screen.getByRole('link', { name: 'Quick match' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Tournament' })).toBeInTheDocument()
+  })
+})

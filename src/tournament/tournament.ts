@@ -252,3 +252,26 @@ export function recordResult(
 export function nextFixture(tournament: Tournament): Fixture | undefined {
   return tournament.fixtures.find((f) => !f.result)
 }
+
+const STAGE_LABELS: Record<Exclude<Stage, 'GROUP'>, string> = {
+  QUARTER_FINAL: 'Quarter-final',
+  SEMI_FINAL: 'Semi-final',
+  FINAL: 'Final',
+}
+
+/** "Group B, Matchday 2", "Quarter-final", ... */
+export function fixtureLabel(fixture: Fixture): string {
+  return fixture.stage === 'GROUP'
+    ? `Group ${fixture.group}, Matchday ${fixture.round}`
+    : STAGE_LABELS[fixture.stage]
+}
+
+/** Unplayed fixtures of the same match day (group) or stage (knockout) as the next fixture. */
+export function nextRoundFixtures(tournament: Tournament): Fixture[] {
+  const next = nextFixture(tournament)
+  if (!next) return []
+  return tournament.fixtures.filter(
+    (f) =>
+      !f.result && f.stage === next.stage && (next.stage !== 'GROUP' || f.round === next.round),
+  )
+}
