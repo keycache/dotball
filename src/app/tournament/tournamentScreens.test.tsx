@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { beforeEach, describe, expect, it } from 'vitest'
 import App from '../App'
@@ -72,12 +72,21 @@ describe('tournament start and hub', () => {
 
   it('offers Quick match and Tournament on the start screen', () => {
     renderApp('/')
-    expect(screen.getByRole('link', { name: 'Quick match' })).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Tournament' })).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'History' })).toHaveAttribute(
+    const main = within(screen.getByRole('main'))
+    expect(main.getByRole('link', { name: 'Quick match' })).toBeInTheDocument()
+    expect(main.getByRole('link', { name: 'Tournament' })).toBeInTheDocument()
+    expect(main.getByRole('link', { name: 'History' })).toHaveAttribute(
       'href',
       '/tournament/history',
     )
+    const nav = within(screen.getByRole('navigation', { name: 'Main' }))
+    expect(nav.getAllByRole('link').map((l) => l.textContent)).toEqual([
+      'Dotball',
+      'Home',
+      'Quick Match',
+      'Tournament',
+      'History',
+    ])
   })
 
   it('sends the champion screen to the hub flow while no tournament has finished', () => {

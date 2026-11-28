@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useFlow } from './flow/useFlow'
+import { useWideLayout } from './useWideLayout'
 import Confetti from '../components/Confetti'
 import type { ConfettiLevel } from '../components/confettiLevels'
 import FullTimeHold from '../components/FullTimeHold'
@@ -202,6 +203,7 @@ export function MatchPlayer({
   celebration,
   onFinished,
 }: MatchPlayerProps) {
+  const wide = useWideLayout()
   const [home, away] = teams
   const kits = useMemo(() => resolveMatchKits(teams), [teams])
   const [zoomEnabled, setZoomEnabled] = useState(false)
@@ -267,177 +269,198 @@ export function MatchPlayer({
     summary.phase === 'EXTRA_TIME_1' ||
     summary.phase === 'EXTRA_TIME_2'
 
+  const updatesPanel = (
+    <>
+      <h2 className="sr-only">Match updates</h2>
+      {summary.goals.length > 0 && (
+        <p className="mb-2 text-xs text-amber-300">Goals: {summary.goals.join('  ·  ')}</p>
+      )}
+      <ul className="space-y-1 text-sm" aria-label="Match log">
+        {summary.log.length === 0 && <li className="text-slate-500">No events yet</li>}
+        {summary.log.map((entry) => (
+          <li key={entry.key}>
+            <span className="text-slate-500">{formatMatchTime(entry.timeSeconds)}</span>{' '}
+            {entry.text}
+          </li>
+        ))}
+      </ul>
+    </>
+  )
+  const statsPanel = summary.stats ? (
+    <StatsTable
+      teamNames={[home.shortName, away.shortName]}
+      stats={summary.stats}
+      title={STATS_TITLES[summary.phase]}
+    />
+  ) : (
+    <p className="text-sm text-slate-500">No statistics yet</p>
+  )
+
   return (
     <div
-      className="mx-auto flex w-full flex-col gap-3 p-3"
-      // Wide as the screen allows, but keep the pitch (aspect 1050:680) and controls on one screen.
-      style={{ maxWidth: 'clamp(48rem, calc((100vh - 15rem) * 1.544), 90rem)' }}
+      className={
+        wide
+          ? 'mx-auto grid w-full flex-1 grid-cols-[minmax(14rem,1fr)_auto_minmax(14rem,1fr)] items-stretch gap-3 p-3'
+          : 'mx-auto flex w-full flex-col gap-3 p-3'
+      }
+      // Narrow: wide as the screen allows, but keep the pitch (aspect 1050:680) and controls on one screen.
+      style={{ maxWidth: wide ? '120rem' : 'clamp(48rem, calc((100vh - 18rem) * 1.544), 90rem)' }}
     >
-      <div className="flex flex-wrap items-center justify-center gap-2">
-        <button
-          type="button"
-          className={`${buttonClass} min-w-28`}
-          disabled={summary.phase === 'FULL_TIME'}
-          onClick={() => {
-            if (summary.phase === 'PRE_MATCH') {
-              simulationRef.current.start()
-              refreshSummary()
-            } else togglePause()
-          }}
-        >
-          {summary.phase === 'PRE_MATCH' ? 'Start match' : paused ? 'Resume' : 'Pause'}
-        </button>
-        <button
-          type="button"
-          className={buttonClass}
-          disabled={!isLive}
-          onClick={() => fastForwardTo('period')}
-        >
-          Skip to end of half
-        </button>
-        <button
-          type="button"
-          className={buttonClass}
-          disabled={!isLive}
-          onClick={() => fastForwardTo('match')}
-        >
-          Skip to full time
-        </button>
-        <label className="flex items-center gap-1 text-sm text-slate-200">
-          <input
-            type="checkbox"
-            checked={zoomEnabled}
-            onChange={(e) => setZoomEnabled(e.target.checked)}
-          />
-          Camera zoom
-        </label>
-      </div>
-
-      <div className="flex flex-col items-center gap-1 text-slate-300">
-        {heading && (
-          <div className="text-center">
-            <h1 className="text-lg font-bold text-white">{heading}</h1>
-            {subheading && <p className="text-xs text-slate-400">{subheading}</p>}
-          </div>
-        )}
-        <span className="min-h-5 text-sm font-semibold text-emerald-300">
-          {PHASE_LABELS[summary.phase]}
-          {isLive && ` · ${summary.clock}`}
-        </span>
-        <div
-          className="grid w-full grid-cols-[1fr_auto_1fr] items-center gap-3 text-2xl font-bold text-white"
-          aria-label="Score"
-        >
-          <span className="flex items-center justify-end gap-2">
-            <KitDot team={kits[0]} />
-            <span className={nameClass(teams[0].id)}>{summary.scoreline[0].name}</span>
-          </span>
-          <span className="flex items-center gap-2 rounded-lg bg-slate-800 px-4 py-1 font-mono text-3xl tabular-nums ring-1 ring-slate-600">
-            <span className="min-w-6 text-center">{summary.scoreline[0].goals}</span>
-            <span className="text-slate-500">:</span>
-            <span className="min-w-6 text-center">{summary.scoreline[1].goals}</span>
-          </span>
-          <span className="flex items-center justify-start gap-2">
-            <span className={nameClass(teams[1].id)}>{summary.scoreline[1].name}</span>
-            <KitDot team={kits[1]} />
-          </span>
+      {wide && (
+        <aside className="relative rounded-lg bg-slate-800 text-slate-300">
+          <div className="absolute inset-0 overflow-y-auto p-3">{updatesPanel}</div>
+        </aside>
+      )}
+      <div
+        className="flex flex-col gap-3"
+        style={wide ? { width: 'clamp(36rem, calc((100vh - 18rem) * 1.544), 60rem)' } : undefined}
+      >
+        <div className="flex flex-wrap items-center justify-center gap-2">
+          <button
+            type="button"
+            className={`${buttonClass} min-w-28`}
+            disabled={summary.phase === 'FULL_TIME'}
+            onClick={() => {
+              if (summary.phase === 'PRE_MATCH') {
+                simulationRef.current.start()
+                refreshSummary()
+              } else togglePause()
+            }}
+          >
+            {summary.phase === 'PRE_MATCH' ? 'Start match' : paused ? 'Resume' : 'Pause'}
+          </button>
+          <button
+            type="button"
+            className={buttonClass}
+            disabled={!isLive}
+            onClick={() => fastForwardTo('period')}
+          >
+            Skip to end of half
+          </button>
+          <button
+            type="button"
+            className={buttonClass}
+            disabled={!isLive}
+            onClick={() => fastForwardTo('match')}
+          >
+            Skip to full time
+          </button>
+          <label className="flex items-center gap-1 text-sm text-slate-200">
+            <input
+              type="checkbox"
+              checked={zoomEnabled}
+              onChange={(e) => setZoomEnabled(e.target.checked)}
+            />
+            Camera zoom
+          </label>
         </div>
-        {summary.shootoutScore && summary.shootoutRecord && (
-          <div className="w-full text-center text-sm text-white" aria-label="Penalty shootout">
-            <div className="font-semibold">
-              Penalties: {teams[0].shortName} {summary.shootoutScore[0]} –{' '}
-              {summary.shootoutScore[1]} {teams[1].shortName}
+
+        <div className="flex flex-col items-center gap-1 text-slate-300">
+          {heading && (
+            <div className="text-center">
+              <h1 className="text-lg font-bold text-white">{heading}</h1>
+              {subheading && <p className="text-xs text-slate-400">{subheading}</p>}
             </div>
-            <div className="font-mono text-slate-300">
-              {teams[0].shortName} {summary.shootoutRecord[0]}
-            </div>
-            <div className="font-mono text-slate-300">
-              {teams[1].shortName} {summary.shootoutRecord[1]}
-            </div>
+          )}
+          <span className="min-h-5 text-sm font-semibold text-emerald-300">
+            {PHASE_LABELS[summary.phase]}
+            {isLive && ` · ${summary.clock}`}
+          </span>
+          <div
+            className="grid w-full grid-cols-[1fr_auto_1fr] items-center gap-3 text-2xl font-bold text-white"
+            aria-label="Score"
+          >
+            <span className="flex items-center justify-end gap-2">
+              <KitDot team={kits[0]} />
+              <span className={nameClass(teams[0].id)}>{summary.scoreline[0].name}</span>
+            </span>
+            <span className="flex items-center gap-2 rounded-lg bg-slate-800 px-4 py-1 font-mono text-3xl tabular-nums ring-1 ring-slate-600">
+              <span className="min-w-6 text-center">{summary.scoreline[0].goals}</span>
+              <span className="text-slate-500">:</span>
+              <span className="min-w-6 text-center">{summary.scoreline[1].goals}</span>
+            </span>
+            <span className="flex items-center justify-start gap-2">
+              <span className={nameClass(teams[1].id)}>{summary.scoreline[1].name}</span>
+              <KitDot team={kits[1]} />
+            </span>
           </div>
-        )}
-        {summary.phase === 'FULL_TIME' && summary.result !== 'Draw' && (
-          <Confetti level={celebration} />
-        )}
-        <div className="flex min-h-10 flex-wrap items-center justify-center gap-x-4 gap-y-1">
-          {summary.phase === 'FULL_TIME' && (
-            <>
-              <span className="sr-only">Final Result: {summary.result}</span>
-              <FullTimeHold destination={destination} onDone={finish} />
-            </>
+          {summary.shootoutScore && summary.shootoutRecord && (
+            <div className="w-full text-center text-sm text-white" aria-label="Penalty shootout">
+              <div className="font-semibold">
+                Penalties: {teams[0].shortName} {summary.shootoutScore[0]} –{' '}
+                {summary.shootoutScore[1]} {teams[1].shortName}
+              </div>
+              <div className="font-mono text-slate-300">
+                {teams[0].shortName} {summary.shootoutRecord[0]}
+              </div>
+              <div className="font-mono text-slate-300">
+                {teams[1].shortName} {summary.shootoutRecord[1]}
+              </div>
+            </div>
+          )}
+          {summary.phase === 'FULL_TIME' && summary.result !== 'Draw' && (
+            <Confetti level={celebration} />
+          )}
+          <div className="flex min-h-10 flex-wrap items-center justify-center gap-x-4 gap-y-1">
+            {summary.phase === 'FULL_TIME' && (
+              <>
+                <span className="sr-only">Final Result: {summary.result}</span>
+                <FullTimeHold destination={destination} onDone={finish} />
+              </>
+            )}
+          </div>
+        </div>
+
+        <div className="relative aspect-[1050/680] w-full">
+          <SoccerField getSnapshot={getSnapshot} zoomEnabled={zoomEnabled} />
+          {summary.phase === 'HALF_TIME' && <HalfTimeCountdown onDone={startSecondHalf} />}
+          {summary.phase === 'EXTRA_TIME_BREAK' && (
+            <HalfTimeCountdown
+              message="Full-time: level. Extra time starts in"
+              ariaLabel="Extra time countdown"
+              onDone={startExtraTime}
+            />
+          )}
+          {summary.phase === 'EXTRA_TIME_HALF_TIME' && (
+            <HalfTimeCountdown
+              message="Extra time second half starts in"
+              ariaLabel="Extra time second half countdown"
+              onDone={startExtraTimeSecondHalf}
+            />
           )}
         </div>
       </div>
 
-      <div className="relative aspect-[1050/680] w-full">
-        <SoccerField getSnapshot={getSnapshot} zoomEnabled={zoomEnabled} />
-        {summary.phase === 'HALF_TIME' && <HalfTimeCountdown onDone={startSecondHalf} />}
-        {summary.phase === 'EXTRA_TIME_BREAK' && (
-          <HalfTimeCountdown
-            message="Full-time: level. Extra time starts in"
-            ariaLabel="Extra time countdown"
-            onDone={startExtraTime}
-          />
-        )}
-        {summary.phase === 'EXTRA_TIME_HALF_TIME' && (
-          <HalfTimeCountdown
-            message="Extra time second half starts in"
-            ariaLabel="Extra time second half countdown"
-            onDone={startExtraTimeSecondHalf}
-          />
-        )}
-      </div>
-
-      <div className="flex flex-col gap-2 rounded-lg bg-slate-800 p-3 text-slate-300">
-        <div className="flex gap-1" role="tablist">
-          {(
-            [
-              ['updates', 'Match Updates'],
-              ['stats', 'Stats'],
-            ] as const
-          ).map(([id, label]) => (
-            <button
-              key={id}
-              type="button"
-              role="tab"
-              aria-selected={tab === id}
-              className={tabClass(tab === id)}
-              onClick={() => setTab(id)}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
-        <div className="h-72 overflow-y-auto" role="tabpanel">
-          {tab === 'updates' && (
-            <>
-              <h2 className="sr-only">Match updates</h2>
-              {summary.goals.length > 0 && (
-                <p className="mb-2 text-xs text-amber-300">Goals: {summary.goals.join('  ·  ')}</p>
-              )}
-              <ul className="space-y-1 text-sm" aria-label="Match log">
-                {summary.log.length === 0 && <li className="text-slate-500">No events yet</li>}
-                {summary.log.map((entry) => (
-                  <li key={entry.key}>
-                    <span className="text-slate-500">{formatMatchTime(entry.timeSeconds)}</span>{' '}
-                    {entry.text}
-                  </li>
-                ))}
-              </ul>
-            </>
-          )}
-          {tab === 'stats' &&
-            (summary.stats ? (
-              <StatsTable
-                teamNames={[home.shortName, away.shortName]}
-                stats={summary.stats}
-                title={STATS_TITLES[summary.phase]}
-              />
-            ) : (
-              <p className="text-sm text-slate-500">No statistics yet</p>
+      {wide ? (
+        <aside className="relative rounded-lg bg-slate-800 text-slate-300">
+          <div className="absolute inset-0 overflow-y-auto p-3">{statsPanel}</div>
+        </aside>
+      ) : (
+        <div className="flex flex-col gap-2 rounded-lg bg-slate-800 p-3 text-slate-300">
+          <div className="flex gap-1" role="tablist">
+            {(
+              [
+                ['updates', 'Match Updates'],
+                ['stats', 'Stats'],
+              ] as const
+            ).map(([id, label]) => (
+              <button
+                key={id}
+                type="button"
+                role="tab"
+                aria-selected={tab === id}
+                className={tabClass(tab === id)}
+                onClick={() => setTab(id)}
+              >
+                {label}
+              </button>
             ))}
+          </div>
+          <div className="h-72 overflow-y-auto" role="tabpanel">
+            {tab === 'updates' ? updatesPanel : statsPanel}
+          </div>
         </div>
-      </div>
+      )}
     </div>
   )
 }

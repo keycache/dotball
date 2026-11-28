@@ -24,18 +24,18 @@ function renderApp(path = '/') {
 describe('screen flow', () => {
   it('starts on the welcome screen with a Quick match button', () => {
     renderApp()
-    expect(screen.getByRole('link', { name: /quick match/i })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Quick match' })).toBeInTheDocument()
   })
 
   it('walks Start → Teams → Line ups → Match, enabling Next only once two teams are chosen', () => {
     renderApp()
-    fireEvent.click(screen.getByRole('link', { name: /quick match/i }))
+    fireEvent.click(screen.getByRole('link', { name: 'Quick match' }))
 
     const next = screen.getByRole('button', { name: 'Next: Line Ups' })
     expect(next).toBeDisabled()
-    fireEvent.click(within(screen.getByRole('group', { name: 'Team 1' })).getByText('Argentina'))
+    fireEvent.click(within(screen.getByRole('group', { name: 'Teams' })).getByText('Argentina'))
     expect(next).toBeDisabled()
-    fireEvent.click(within(screen.getByRole('group', { name: 'Team 2' })).getByText('Spain'))
+    fireEvent.click(within(screen.getByRole('group', { name: 'Teams' })).getByText('Spain'))
     expect(next).toBeEnabled()
 
     fireEvent.click(next)
@@ -46,12 +46,12 @@ describe('screen flow', () => {
 
   it('plays the teams that were selected, not a fixed pairing', async () => {
     renderApp()
-    fireEvent.click(screen.getByRole('link', { name: /quick match/i }))
+    fireEvent.click(screen.getByRole('link', { name: 'Quick match' }))
     expect(
-      within(screen.getByRole('group', { name: 'Team 1' })).getAllByRole('button'),
+      within(screen.getByRole('group', { name: 'Teams' })).getAllByRole('button'),
     ).toHaveLength(16)
-    fireEvent.click(within(screen.getByRole('group', { name: 'Team 1' })).getByText('Brazil'))
-    fireEvent.click(within(screen.getByRole('group', { name: 'Team 2' })).getByText('France'))
+    fireEvent.click(within(screen.getByRole('group', { name: 'Teams' })).getByText('Brazil'))
+    fireEvent.click(within(screen.getByRole('group', { name: 'Teams' })).getByText('France'))
     fireEvent.click(screen.getByRole('button', { name: 'Next: Line Ups' }))
     fireEvent.click(screen.getByRole('button', { name: 'Next: Start Game' }))
     expect((await screen.findAllByText(/BRA/)).length).toBeGreaterThan(0)
@@ -59,11 +59,25 @@ describe('screen flow', () => {
     expect(screen.queryAllByText(/ARG/)).toHaveLength(0)
   })
 
+  it('keeps at most two teams selected: a third pick replaces the second, a repeat click clears', () => {
+    renderApp()
+    fireEvent.click(screen.getByRole('link', { name: 'Quick match' }))
+    const teams = within(screen.getByRole('group', { name: 'Teams' }))
+    fireEvent.click(teams.getByText('Brazil'))
+    fireEvent.click(teams.getByText('France'))
+    fireEvent.click(teams.getByText('Spain'))
+    expect(teams.getByRole('button', { name: /Brazil/ })).toHaveAttribute('aria-pressed', 'true')
+    expect(teams.getByRole('button', { name: /France/ })).toHaveAttribute('aria-pressed', 'false')
+    expect(teams.getByRole('button', { name: /Spain/ })).toHaveAttribute('aria-pressed', 'true')
+    fireEvent.click(teams.getByText('Brazil'))
+    expect(screen.getByRole('button', { name: 'Next: Line Ups' })).toBeDisabled()
+  })
+
   it('lets the formation be changed on the line ups screen and plays that XI', async () => {
     renderApp()
-    fireEvent.click(screen.getByRole('link', { name: /quick match/i }))
-    fireEvent.click(within(screen.getByRole('group', { name: 'Team 1' })).getByText('Brazil'))
-    fireEvent.click(within(screen.getByRole('group', { name: 'Team 2' })).getByText('France'))
+    fireEvent.click(screen.getByRole('link', { name: 'Quick match' }))
+    fireEvent.click(within(screen.getByRole('group', { name: 'Teams' })).getByText('Brazil'))
+    fireEvent.click(within(screen.getByRole('group', { name: 'Teams' })).getByText('France'))
     fireEvent.click(screen.getByRole('button', { name: 'Next: Line Ups' }))
     fireEvent.change(screen.getByLabelText(/Brazil formation/), { target: { value: '4-2-3-1' } })
     expect(within(screen.getByLabelText('Brazil lineup')).getByText('4-2-3-1')).toBeInTheDocument()
@@ -113,6 +127,22 @@ describe('match screen layout', () => {
     expect(screen.getByRole('tab', { name: 'Stats' })).toHaveAttribute('aria-selected', 'true')
     fireEvent.click(screen.getByRole('tab', { name: 'Match Updates' }))
     expect(screen.getByRole('list', { name: 'Match log' })).toBeInTheDocument()
+  })
+
+  it('shows Match Updates and Stats side by side, without tabs, on a desktop-width screen', () => {
+    vi.stubGlobal('matchMedia', () => ({
+      matches: true,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    }))
+    try {
+      renderMatch()
+      expect(screen.queryByRole('tab')).not.toBeInTheDocument()
+      expect(screen.getByRole('list', { name: 'Match log' })).toBeInTheDocument()
+      expect(screen.getByText('No statistics yet')).toBeInTheDocument()
+    } finally {
+      vi.unstubAllGlobals()
+    }
   })
 
   it('combines start, pause and resume in one button and offers the same skip buttons', async () => {
