@@ -33,3 +33,20 @@ export const SIM = {
   ballCarryDistance: 6,
   ballPickupRadius: 10,
 } as const
+
+export const POSSESSION = {
+  /** Loose ball can be contested by players within this distance. */
+  controlRadius: 12,
+  /** A defender can tackle when this close to the ball carrier's ball. */
+  tackleRadius: 14,
+  /** Opponents within this distance count as pressure. */
+  pressureRadius: 45,
+  /** Nobody can win the ball for this long after a possession change. */
+  possessionLockSeconds: 0.8,
+  failedControlCooldownSeconds: 0.3,
+  tackleCooldownSeconds: 1.2,
+  /** Share of successful tackles that knock the ball loose instead of winning it cleanly. */
+  knockLooseShare: 0.3,
+  knockLooseSpeed: 90,
+  dribbleSpeedScale: 0.75,
+} as const

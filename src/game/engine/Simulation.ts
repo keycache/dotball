@@ -1,4 +1,4 @@
-import { SIM } from '../config/constants'
+import { POSSESSION, SIM } from '../config/constants'
 import { createKickoffSetup, defendingSides, type Half, type PitchSide } from '../entities/Team'
 import { PITCH } from '../models/pitch'
 import type { BallState, PlayerState, Point, TeamDefinition } from '../models/types'
@@ -6,6 +6,7 @@ import { buildRenderSnapshot } from '../rendering/buildRenderSnapshot'
 import type { RenderSnapshot } from '../rendering/renderSnapshot'
 import { nearestPlayer, stepBall } from '../systems/BallSystem'
 import { movePlayer, separationFor } from '../systems/MovementSystem'
+import { stepPossession } from '../systems/PossessionSystem'
 import { decideTargets } from '../systems/PlayerAI'
 import { createRandom, type Random } from './random'
 
@@ -20,6 +21,7 @@ export class Simulation {
   private readonly targets = new Map<string, Point>()
   private readonly definitions
   private decisionTimer = 0
+  private possessionLock = 0
 
   constructor(
     private readonly teams: readonly [TeamDefinition, TeamDefinition],
@@ -41,16 +43,30 @@ export class Simulation {
 
     for (const state of this.players) {
       const target = this.targets.get(state.playerId) ?? { x: state.x, y: state.y }
+      const dribbling =
+        this.ball.mode === 'CONTROLLED' &&
+        this.ball.ownerPlayerId === state.playerId &&
+        Math.hypot(state.x - this.ball.x, state.y - this.ball.y) <= SIM.ballPickupRadius
       movePlayer(
         state,
         this.definitions.get(state.playerId)!,
         target,
         separationFor(state, this.players),
         dt,
+        dribbling ? POSSESSION.dribbleSpeedScale : 1,
       )
     }
 
     stepBall(this.ball, this.players, dt)
+    const context = {
+      ball: this.ball,
+      players: this.players,
+      definitions: this.definitions,
+      random: this.random,
+      lockSeconds: this.possessionLock,
+    }
+    stepPossession(context, dt)
+    this.possessionLock = context.lockSeconds
     this.possessionTeamId = this.ball.ownerPlayerId
       ? this.players.find((p) => p.playerId === this.ball.ownerPlayerId)?.teamId
       : this.possessionTeamId
@@ -65,6 +81,8 @@ export class Simulation {
       ball.x = PITCH.centreSpot.x
       ball.y = PITCH.centreSpot.y
     }
+    const kicker = this.players.find((p) => p.playerId === ball.ownerPlayerId)
+    if (kicker) kicker.cooldownSeconds = POSSESSION.tackleCooldownSeconds
     ball.mode = 'LOOSE'
     ball.ownerPlayerId = undefined
     ball.vx = Math.cos(angle) * SIM.ballKickSpeed

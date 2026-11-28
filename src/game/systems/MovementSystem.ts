@@ -21,11 +21,12 @@ export function movePlayer(
   target: Point,
   separation: Point,
   dt: number,
+  speedScale = 1,
 ): void {
   const dx = target.x - state.x
   const dy = target.y - state.y
   const distance = Math.hypot(dx, dy)
-  const maxSpeed = maxSpeedFor(definition)
+  const maxSpeed = maxSpeedFor(definition) * speedScale
   const desiredSpeed = maxSpeed * Math.min(1, distance / SIM.arriveRadius)
 
   let desiredVx = distance > 0.001 ? (dx / distance) * desiredSpeed : 0

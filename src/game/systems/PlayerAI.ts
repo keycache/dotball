@@ -87,7 +87,16 @@ export function decideTargets(
       if (ball.mode === 'CONTROLLED' && ball.ownerPlayerId === state.playerId) {
         state.action = 'CONTROL'
         const hasBall = Math.hypot(state.x - ball.x, state.y - ball.y) <= SIM.ballPickupRadius
-        targets.set(state.playerId, hasBall ? { x: state.x, y: state.y } : { x: ball.x, y: ball.y })
+        if (hasBall) {
+          // Dribble toward the opponent goal until a pass or shot exists.
+          const attackX = sides[team.id] === 'LEFT' ? FIELD_LENGTH - 60 : 60
+          targets.set(state.playerId, {
+            x: attackX,
+            y: FIELD_WIDTH / 2 + (state.y - FIELD_WIDTH / 2) * 0.5,
+          })
+        } else {
+          targets.set(state.playerId, { x: ball.x, y: ball.y })
+        }
       } else if (state.playerId === chaserId) {
         state.action = 'CHASE'
         targets.set(state.playerId, { x: ball.x, y: ball.y })
