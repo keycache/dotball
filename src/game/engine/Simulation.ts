@@ -130,6 +130,32 @@ export class Simulation {
     if (this.phase === 'PRE_MATCH') this.phase = 'FIRST_HALF'
   }
 
+  /**
+   * Plays ahead instantly. 'period' runs to the end of the current half; 'match' runs through
+   * every remaining half, including extra time, and stops at full-time or when a shootout begins.
+   */
+  fastForward(target: 'period' | 'match'): void {
+    const maxSteps = 60 * 60 * 20
+    let steps = 0
+    const live = () =>
+      this.phase === 'FIRST_HALF' ||
+      this.phase === 'SECOND_HALF' ||
+      this.phase === 'EXTRA_TIME_1' ||
+      this.phase === 'EXTRA_TIME_2'
+    if (!live()) return
+    while (steps++ < maxSteps) {
+      if (live()) {
+        this.step()
+        continue
+      }
+      if (target === 'period') return
+      if (this.phase === 'HALF_TIME') this.startSecondHalf()
+      else if (this.phase === 'EXTRA_TIME_BREAK') this.startExtraTime()
+      else if (this.phase === 'EXTRA_TIME_HALF_TIME') this.startExtraTimeSecondHalf()
+      else return
+    }
+  }
+
   /** Leaves half-time: sides switch and the second half starts with Spain's kickoff. */
   startSecondHalf(): void {
     if (this.phase !== 'HALF_TIME') return

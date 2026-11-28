@@ -14,9 +14,17 @@ export default function TournamentHistoryScreen() {
         <p>No completed tournaments yet.</p>
       ) : (
         <ul>
-          {history.map((t) => (
+          {history.map((t, i) => (
             <li key={t.id}>
               Champion: <strong>{t.championId ? findTeam(t.championId).country : '—'}</strong>
+              {i === 0 && (
+                <>
+                  {' '}
+                  <Link to="/tournament/champion" className="text-sm underline">
+                    Champion screen
+                  </Link>
+                </>
+              )}
             </li>
           ))}
         </ul>

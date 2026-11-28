@@ -23,7 +23,7 @@ export default function FullTimeHold({
       aria-label="Results countdown"
     >
       <span>
-        {destination === 'results' ? 'Results' : 'Tournament'} in {secondsLeft}
+        {destination.charAt(0).toUpperCase() + destination.slice(1)} in {secondsLeft}
       </span>
       <button type="button" className={buttonClass} onClick={togglePause}>
         {paused ? 'Resume' : 'Pause'} hold

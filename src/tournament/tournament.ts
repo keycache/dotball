@@ -290,3 +290,29 @@ export function bracketPosition(fixture: Fixture): string | undefined {
       return undefined
   }
 }
+
+export interface TopScorer {
+  playerId: string
+  teamId: string
+  goals: number
+}
+
+/** Goals per player across all played matches (shootout penalties excluded), best first. */
+export function topScorers(tournament: Tournament, limit = 5): TopScorer[] {
+  const goals = new Map<string, TopScorer>()
+  for (const fixture of tournament.fixtures) {
+    for (const event of fixture.result?.events ?? []) {
+      if (event.type !== 'GOAL') continue
+      const entry = goals.get(event.playerId) ?? {
+        playerId: event.playerId,
+        teamId: event.teamId,
+        goals: 0,
+      }
+      entry.goals++
+      goals.set(event.playerId, entry)
+    }
+  }
+  return [...goals.values()]
+    .sort((a, b) => b.goals - a.goals || a.playerId.localeCompare(b.playerId))
+    .slice(0, limit)
+}

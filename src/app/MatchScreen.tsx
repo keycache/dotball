@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useFlow } from './flow/useFlow'
 import Confetti from '../components/Confetti'
+import type { ConfettiLevel } from '../components/confettiLevels'
 import FullTimeHold from '../components/FullTimeHold'
 import HalfTimeCountdown from '../components/HalfTimeCountdown'
 import SoccerField from '../components/SoccerField'
@@ -153,6 +154,10 @@ export interface MatchPlayerProps {
   subheading?: string
   /** Where the full-time hold leads; shown on the Skip button. */
   destination?: string
+  /** Confetti intensity when a team wins. */
+  celebration?: ConfettiLevel
+  /** Show buttons that instantly play to the end of the half or of the match. */
+  fastForward?: boolean
   /** Called once, when the full-time hold ends or is skipped. */
   onFinished: (simulation: Simulation) => void
 }
@@ -186,6 +191,8 @@ export function MatchPlayer({
   heading,
   subheading,
   destination,
+  celebration,
+  fastForward = false,
   onFinished,
 }: MatchPlayerProps) {
   const [home, away] = teams
@@ -238,6 +245,10 @@ export function MatchPlayer({
     refreshSummary()
   }
   const finish = () => onFinished(simulationRef.current)
+  const fastForwardTo = (target: 'period' | 'match') => {
+    simulationRef.current.fastForward(target)
+    refreshSummary()
+  }
   const buttonClass =
     'rounded bg-slate-700 px-3 py-2 text-sm text-white hover:bg-slate-600 disabled:opacity-40'
   const tabClass = (active: boolean) =>
@@ -255,17 +266,39 @@ export function MatchPlayer({
       style={{ maxWidth: 'clamp(48rem, calc((100vh - 15rem) * 1.544), 90rem)' }}
     >
       <div className="flex flex-wrap items-center justify-center gap-2">
-        <button type="button" className={`${buttonClass} min-w-20`} onClick={togglePause}>
-          {paused ? 'Resume' : 'Pause'}
-        </button>
         <button
           type="button"
-          className={buttonClass}
-          disabled={summary.phase !== 'PRE_MATCH'}
-          onClick={() => simulationRef.current.start()}
+          className={`${buttonClass} min-w-28`}
+          disabled={summary.phase === 'FULL_TIME'}
+          onClick={() => {
+            if (summary.phase === 'PRE_MATCH') {
+              simulationRef.current.start()
+              refreshSummary()
+            } else togglePause()
+          }}
         >
-          Start match
+          {summary.phase === 'PRE_MATCH' ? 'Start match' : paused ? 'Resume' : 'Pause'}
         </button>
+        {fastForward && (
+          <>
+            <button
+              type="button"
+              className={buttonClass}
+              disabled={!isLive}
+              onClick={() => fastForwardTo('period')}
+            >
+              Skip to end of half
+            </button>
+            <button
+              type="button"
+              className={buttonClass}
+              disabled={!isLive}
+              onClick={() => fastForwardTo('match')}
+            >
+              Skip to full time
+            </button>
+          </>
+        )}
         {fixedHalfSeconds === undefined && (
           <button
             type="button"
@@ -355,7 +388,9 @@ export function MatchPlayer({
             </div>
           </div>
         )}
-        {summary.phase === 'FULL_TIME' && summary.result !== 'Draw' && <Confetti />}
+        {summary.phase === 'FULL_TIME' && summary.result !== 'Draw' && (
+          <Confetti level={celebration} />
+        )}
         <div className="flex min-h-10 flex-wrap items-center justify-center gap-x-4 gap-y-1">
           {summary.phase === 'FULL_TIME' && (
             <>

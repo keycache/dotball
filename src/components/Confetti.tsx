@@ -1,7 +1,5 @@
 import { useState } from 'react'
-
-const COLOURS = ['#fbbf24', '#34d399', '#60a5fa', '#f472b6', '#f87171', '#a78bfa']
-const PIECE_COUNT = 90
+import { CONFETTI_COLOURS, confettiConfig, type ConfettiLevel } from './confettiLevels'
 
 interface Piece {
   left: number
@@ -12,24 +10,26 @@ interface Piece {
   drift: number
 }
 
-function createPieces(): Piece[] {
-  return Array.from({ length: PIECE_COUNT }, (_, i) => ({
+function createPieces(level: ConfettiLevel): Piece[] {
+  const { piecesPerBurst, colourCount, bursts, burstGapSeconds } = confettiConfig(level)
+  return Array.from({ length: piecesPerBurst * bursts }, (_, i) => ({
     left: Math.random() * 100,
-    delay: Math.random() * 1.5,
+    delay: Math.floor(i / piecesPerBurst) * burstGapSeconds + Math.random() * 1.5,
     duration: 2.5 + Math.random() * 2.5,
     size: 6 + Math.random() * 6,
-    colour: COLOURS[i % COLOURS.length],
+    colour: CONFETTI_COLOURS[i % colourCount],
     drift: (Math.random() - 0.5) * 200,
   }))
 }
 
-/** Full-screen, click-through confetti burst that falls once and then disappears. */
-export default function Confetti() {
-  const [pieces] = useState(createPieces)
+/** Full-screen, click-through confetti that falls and then disappears; grander at higher levels. */
+export default function Confetti({ level = 'match' }: { level?: ConfettiLevel }) {
+  const [pieces] = useState(() => createPieces(level))
   return (
     <div
       aria-hidden="true"
       data-testid="confetti"
+      data-level={level}
       className="pointer-events-none fixed inset-0 z-50 overflow-hidden"
     >
       <style>{`@keyframes confetti-fall {

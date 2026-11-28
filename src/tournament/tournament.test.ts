@@ -11,6 +11,7 @@ import {
   nextFixture,
   recordResult,
   teamStrength,
+  topScorers,
   type MatchResult,
   type Tournament,
 } from './tournament'
@@ -131,6 +132,32 @@ describe('bracket', () => {
     t = recordResult(t, groupMatches[23].id, result(1, 0, groupMatches[23].teamIds[0]))
     expect(t.fixtures).toHaveLength(28)
     expect(() => recordResult(t, 'QF-1', result(1, 1))).toThrow()
+  })
+})
+
+describe('topScorers', () => {
+  it('counts goals per player across matches, best first', () => {
+    let t = createTournament(ALL_TEAMS, createRandom(3))
+    const [f1, f2] = t.fixtures
+    const goal = (teamId: string, playerId: string) => ({
+      type: 'GOAL' as const,
+      timeSeconds: 1,
+      teamId,
+      playerId,
+    })
+    t = recordResult(t, f1.id, {
+      ...result(2, 0, f1.teamIds[0]),
+      events: [goal(f1.teamIds[0], 'p-a'), goal(f1.teamIds[0], 'p-b')],
+    })
+    t = recordResult(t, f2.id, {
+      ...result(1, 0, f2.teamIds[0]),
+      events: [goal(f2.teamIds[0], 'p-b')],
+    })
+    expect(topScorers(t, 5)).toEqual([
+      { playerId: 'p-b', teamId: f1.teamIds[0], goals: 2 },
+      { playerId: 'p-a', teamId: f1.teamIds[0], goals: 1 },
+    ])
+    expect(topScorers(t, 1)).toHaveLength(1)
   })
 })
 

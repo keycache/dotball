@@ -63,4 +63,27 @@ describe('tournament start and hub', () => {
     expect(screen.getByRole('link', { name: 'Quick match' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Tournament' })).toBeInTheDocument()
   })
+
+  it('sends the champion screen to the hub flow while no tournament has finished', () => {
+    renderApp('/tournament/champion')
+    expect(screen.getByRole('heading', { name: 'New tournament' })).toBeInTheDocument()
+  })
+
+  it('shows the champion screen with a grand confetti once the final is played', async () => {
+    const first = renderApp('/tournament/new')
+    fireEvent.change(screen.getByLabelText('Half length'), { target: { value: '30' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Start tournament' }))
+    for (let round = 0; round < 6; round++) {
+      fireEvent.click(await screen.findByRole('button', { name: 'Auto-simulate round' }))
+      await waitFor(() => expect(screen.queryByRole('status')).not.toBeInTheDocument(), {
+        timeout: 20000,
+      })
+    }
+    first.unmount()
+
+    renderApp('/tournament/champion')
+    expect(screen.getByText(/are the champions!/)).toBeInTheDocument()
+    expect(screen.getByRole('region', { name: 'Knockout results' })).toBeInTheDocument()
+    expect(screen.getByTestId('confetti')).toHaveAttribute('data-level', 'champion')
+  }, 60000)
 })

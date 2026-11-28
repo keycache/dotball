@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { useEffect } from 'react'
 import { MemoryRouter } from 'react-router-dom'
 import App from './App'
@@ -115,12 +115,15 @@ describe('match screen layout', () => {
     expect(screen.getByRole('list', { name: 'Match log' })).toBeInTheDocument()
   })
 
-  it('keeps the time controls in place but disabled once the match has started', () => {
+  it('combines start and pause in one button and locks the half length once started', async () => {
     renderMatch()
     const start = screen.getByRole('button', { name: 'Start match' })
     expect(start).toBeEnabled()
     fireEvent.click(start)
-    return waitFor(() => expect(screen.getByRole('button', { name: 'Start match' })).toBeDisabled())
+    const pause = await screen.findByRole('button', { name: 'Pause' })
+    fireEvent.click(pause)
+    expect(screen.getByRole('button', { name: 'Resume' })).toBeInTheDocument()
+    expect(screen.getByLabelText('Half length')).toBeDisabled()
   })
 })
 

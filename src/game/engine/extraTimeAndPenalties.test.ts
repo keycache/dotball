@@ -85,3 +85,41 @@ describe('extra time and penalty shootout', () => {
     }
   })
 })
+
+describe('fast forward', () => {
+  const create = (seed: number) =>
+    new Simulation(teams, 1, createRandom(seed), {
+      halfDurationSeconds: 6,
+      extraTimeHalfSeconds: 4,
+      requireWinner: true,
+      startInPreMatch: true,
+    })
+
+  it('does nothing before the match starts', () => {
+    const sim = create(1)
+    sim.fastForward('match')
+    expect(sim.phase).toBe('PRE_MATCH')
+  })
+
+  it('runs to the end of the current half only', () => {
+    const sim = create(1)
+    sim.start()
+    sim.fastForward('period')
+    expect(sim.phase).toBe('HALF_TIME')
+    sim.startSecondHalf()
+    sim.fastForward('period')
+    expect(['FULL_TIME', 'EXTRA_TIME_BREAK']).toContain(sim.phase)
+  })
+
+  it('runs through extra time and stops at full time or at the start of a shootout', () => {
+    for (let seed = 1; seed <= 12; seed++) {
+      const sim = create(seed)
+      sim.start()
+      sim.fastForward('match')
+      expect(['FULL_TIME', 'PENALTIES']).toContain(sim.phase)
+      if (sim.phase === 'PENALTIES') {
+        expect(computeScore(sim.events, teams[0].id)).toBe(computeScore(sim.events, teams[1].id))
+      }
+    }
+  })
+})
