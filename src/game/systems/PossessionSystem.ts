@@ -10,6 +10,8 @@ export interface PossessionContext {
   random: Random
   /** Seconds remaining before the ball can change hands again. */
   lockSeconds: number
+  /** Reports each tackle attempt with whether it dispossessed the carrier. */
+  onTackle?: (tacklerId: string, carrierId: string, success: boolean) => void
 }
 
 function distanceToBall(p: PlayerState, ball: BallState): number {
@@ -100,8 +102,11 @@ function attemptTackle(ctx: PossessionContext): void {
     definitions.get(carrier.playerId)!.rating,
     pressureOn(carrier, players),
   )
-  if (random() >= chance) return
-
+  if (random() >= chance) {
+    ctx.onTackle?.(tackler.playerId, carrier.playerId, false)
+    return
+  }
+  ctx.onTackle?.(tackler.playerId, carrier.playerId, true)
   carrier.cooldownSeconds = POSSESSION.tackleCooldownSeconds
   if (random() < POSSESSION.knockLooseShare) {
     const angle = Math.atan2(ball.y - tackler.y, ball.x - tackler.x)

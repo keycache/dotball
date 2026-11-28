@@ -10,7 +10,14 @@ import { choosePassTarget, launchPass, pressureCount, wantsToPass } from '../sys
 import { stepPossession } from '../systems/PossessionSystem'
 import { decideTargets } from '../systems/PlayerAI'
 import { attackedGoalLineX, attemptSave, launchShot, shotScore } from '../systems/ShootingSystem'
-import { computeScore, type MatchEvent, type MatchEventType } from './matchEvents'
+import {
+  computeScore,
+  computeTeamStats,
+  possessionPercentages,
+  type MatchEvent,
+  type MatchEventType,
+  type TeamStats,
+} from './matchEvents'
 import { createRandom, type Random } from './random'
 
 interface ActivePass {
@@ -46,6 +53,8 @@ export class Simulation {
   phase: MatchPhase
   halfElapsedSeconds = 0
   readonly halfDurationSeconds: number
+  /** Seconds each team has held the ball under control. */
+  readonly possessionSeconds: Record<string, number>
   readonly events: MatchEvent[] = []
 
   private sides: Record<string, PitchSide>
@@ -68,6 +77,7 @@ export class Simulation {
     options: SimulationOptions = {},
   ) {
     this.halfDurationSeconds = options.halfDurationSeconds ?? Infinity
+    this.possessionSeconds = Object.fromEntries(teams.map((t) => [t.id, 0]))
     this.phase = options.startInPreMatch ? 'PRE_MATCH' : half === 1 ? 'FIRST_HALF' : 'SECOND_HALF'
     const setup = createKickoffSetup(teams, half)
     this.players = setup.players
@@ -163,6 +173,8 @@ export class Simulation {
       definitions: this.definitions,
       random: this.random,
       lockSeconds: this.possessionLock,
+      onTackle: (tacklerId: string, carrierId: string, success: boolean) =>
+        this.recordTackle(tacklerId, carrierId, success),
     }
     stepPossession(context, dt)
     this.possessionLock = context.lockSeconds
@@ -171,6 +183,10 @@ export class Simulation {
     this.possessionTeamId = this.ball.ownerPlayerId
       ? this.players.find((p) => p.playerId === this.ball.ownerPlayerId)?.teamId
       : this.possessionTeamId
+    // Possession counts controlled-ball time only; loose and in-flight balls are excluded.
+    if (this.ball.mode === 'CONTROLLED' && this.possessionTeamId) {
+      this.possessionSeconds[this.possessionTeamId] += dt
+    }
     this.elapsedSeconds += dt
     this.halfElapsedSeconds += dt
     this.trackHoldTime(dt)
@@ -426,5 +442,22 @@ export class Simulation {
 
   score(teamId: string): number {
     return computeScore(this.events, teamId)
+  }
+
+  /** Team-level statistics for both teams, in team order, derived from events and counters. */
+  teamStats(): [TeamStats, TeamStats] {
+    const [a, b] = this.teams
+    const [pa, pb] = possessionPercentages(this.possessionSeconds, [a.id, b.id])
+    return [
+      computeTeamStats(this.events, a.id, b.id, pa),
+      computeTeamStats(this.events, b.id, a.id, pb),
+    ]
+  }
+
+  private recordTackle(tacklerId: string, carrierId: string, success: boolean): void {
+    const teamId = this.players.find((p) => p.playerId === tacklerId)!.teamId
+    const base = { timeSeconds: this.elapsedSeconds, teamId, playerId: tacklerId }
+    this.events.push({ ...base, type: 'TACKLE_ATTEMPT', otherPlayerId: carrierId })
+    if (success) this.events.push({ ...base, type: 'TACKLE_WON', otherPlayerId: carrierId })
   }
 }

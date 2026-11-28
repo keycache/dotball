@@ -8,7 +8,8 @@ export type MatchEventType =
   | 'SHOT_MISSED'
   | 'SHOT_SCORED'
   | 'GOAL'
-
+  | 'TACKLE_ATTEMPT'
+  | 'TACKLE_WON'
 export interface MatchEvent {
   type: MatchEventType
   timeSeconds: number
@@ -63,4 +64,58 @@ export function computeShotStats(events: readonly MatchEvent[], teamId: string):
 /** Score derived from GOAL events: exactly one event per goal. */
 export function computeScore(events: readonly MatchEvent[], teamId: string): number {
   return countOf(events, teamId, 'GOAL')
+}
+
+export interface TackleStats {
+  attempted: number
+  successful: number
+}
+
+export interface TeamStats {
+  goals: number
+  possessionPercent: number
+  shots: number
+  shotsOnTarget: number
+  passAttempts: number
+  passesCompleted: number
+  tackles: TackleStats
+  interceptions: number
+  /** Saves made by this team's goalkeeper. */
+  saves: number
+}
+
+/** Controlled-ball seconds per team to percentages; 0 for both until anyone has the ball. */
+export function possessionPercentages(
+  seconds: Readonly<Record<string, number>>,
+  teamIds: readonly [string, string],
+): [number, number] {
+  const total = (seconds[teamIds[0]] ?? 0) + (seconds[teamIds[1]] ?? 0)
+  if (total <= 0) return [0, 0]
+  const first = Math.round(((seconds[teamIds[0]] ?? 0) / total) * 100)
+  return [first, 100 - first]
+}
+
+export function computeTeamStats(
+  events: readonly MatchEvent[],
+  teamId: string,
+  opponentId: string,
+  possessionPercent: number,
+): TeamStats {
+  const pass = computePassStats(events, teamId)
+  const shot = computeShotStats(events, teamId)
+  return {
+    goals: computeScore(events, teamId),
+    possessionPercent,
+    shots: shot.shots,
+    shotsOnTarget: shot.onTarget,
+    passAttempts: pass.attempts,
+    passesCompleted: pass.completed,
+    tackles: {
+      attempted: countOf(events, teamId, 'TACKLE_ATTEMPT'),
+      successful: countOf(events, teamId, 'TACKLE_WON'),
+    },
+    // Interceptions are credited to the team that took the ball, i.e. the passer's opponent.
+    interceptions: countOf(events, opponentId, 'PASS_INTERCEPTED'),
+    saves: countOf(events, opponentId, 'SHOT_SAVED'),
+  }
 }

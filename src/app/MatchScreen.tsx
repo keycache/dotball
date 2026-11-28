@@ -1,15 +1,16 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import SoccerField from '../components/SoccerField'
+import StatsTable from '../components/StatsTable'
 import TeamLineup from '../components/TeamLineup'
 import { FORMATIONS, TEAMS } from '../data/loadTeams'
 import { FixedStepLoop } from '../game/engine/FixedStepLoop'
-import { computePassStats, computeShotStats } from '../game/engine/matchEvents'
+import type { TeamStats } from '../game/engine/matchEvents'
 import { Simulation, type MatchPhase } from '../game/engine/Simulation'
 import { MATCH } from '../game/config/constants'
 
 interface MatchSummary {
   scoreline: string
-  stats: string[]
+  stats: [TeamStats, TeamStats] | undefined
   goals: string[]
   phase: MatchPhase
   clock: string
@@ -24,9 +25,17 @@ const PHASE_LABELS: Record<MatchPhase, string> = {
   FULL_TIME: 'Full-time',
 }
 
+const STATS_TITLES: Record<MatchPhase, string> = {
+  PRE_MATCH: 'Team statistics',
+  FIRST_HALF: 'Live team statistics',
+  HALF_TIME: 'Half-time statistics',
+  SECOND_HALF: 'Live team statistics',
+  FULL_TIME: 'Final statistics',
+}
+
 const EMPTY_SUMMARY: MatchSummary = {
   scoreline: '',
-  stats: [],
+  stats: undefined,
   goals: [],
   phase: 'PRE_MATCH',
   clock: '',
@@ -63,11 +72,7 @@ function summarise(simulation: Simulation): MatchSummary {
     clock: formatClock(simulation.remainingSeconds),
     result: simulation.phase === 'FULL_TIME' ? describeResult(simulation) : '',
     scoreline: TEAMS.map((t) => `${t.shortName} ${simulation.score(t.id)}`).join(' - '),
-    stats: TEAMS.map((team) => {
-      const pass = computePassStats(events, team.id)
-      const shot = computeShotStats(events, team.id)
-      return `${team.shortName}: passes ${pass.completed}/${pass.attempts}, intercepted ${pass.intercepted}, shots ${shot.shots} (${shot.onTarget} on target, ${shot.saved} saved)`
-    }),
+    stats: simulation.teamStats(),
     goals: events
       .filter((e) => e.type === 'GOAL')
       .map((e) => {
@@ -181,11 +186,13 @@ export default function MatchScreen() {
           <p className="text-2xl font-bold text-white" aria-label="Score">
             {summary.scoreline}
           </p>
-          {summary.stats.map((line) => (
-            <p key={line} className="text-xs">
-              {line}
-            </p>
-          ))}
+          {summary.stats && (
+            <StatsTable
+              teamNames={[home.shortName, away.shortName]}
+              stats={summary.stats}
+              title={STATS_TITLES[summary.phase]}
+            />
+          )}
           {summary.goals.length > 0 && (
             <p className="text-xs text-amber-300">Goals: {summary.goals.join('  ·  ')}</p>
           )}
