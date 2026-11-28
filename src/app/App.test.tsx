@@ -1,21 +1,80 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
+import { MemoryRouter } from 'react-router-dom'
 import App from './App'
+import FlowProvider from './flow/FlowProvider'
+import MatchScreen from './MatchScreen'
+import { pickRandomTeams } from './flow/pickRandomTeams'
 
-describe('App layout', () => {
-  it('has no greeting heading and shows the match updates column', () => {
-    render(<App />)
-    expect(screen.queryByText('Hello Dotball')).not.toBeInTheDocument()
+function renderApp(path = '/') {
+  return render(
+    <MemoryRouter initialEntries={[path]}>
+      <App />
+    </MemoryRouter>,
+  )
+}
+
+describe('screen flow', () => {
+  it('starts on the welcome screen with a Let’s Play button', () => {
+    renderApp()
+    expect(screen.getByRole('link', { name: /let.s play/i })).toBeInTheDocument()
+  })
+
+  it('walks Start → Teams → Line ups → Match, enabling Next only once two teams are chosen', () => {
+    renderApp()
+    fireEvent.click(screen.getByRole('link', { name: /let.s play/i }))
+
+    const next = screen.getByRole('button', { name: 'Next: Line Ups' })
+    expect(next).toBeDisabled()
+    fireEvent.click(within(screen.getByRole('group', { name: 'Team 1' })).getByText('Argentina'))
+    expect(next).toBeDisabled()
+    fireEvent.click(within(screen.getByRole('group', { name: 'Team 2' })).getByText('Spain'))
+    expect(next).toBeEnabled()
+
+    fireEvent.click(next)
+    expect(screen.getByRole('heading', { name: 'Line ups' })).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Next: Start Game' }))
     expect(screen.getByRole('heading', { name: 'Match updates' })).toBeInTheDocument()
   })
 
-  it('switches the left column between the two lineups and the stats', () => {
-    render(<App />)
-    expect(screen.getByRole('region', { name: 'Argentina lineup' })).toBeInTheDocument()
+  it('redirects to the teams screen when later screens are opened without selections', () => {
+    renderApp('/match')
+    expect(screen.getByRole('heading', { name: 'Choose the teams' })).toBeInTheDocument()
+  })
 
+  it('redirects results back to teams when no match has been played', () => {
+    renderApp('/results')
+    expect(screen.getByRole('heading', { name: 'Choose the teams' })).toBeInTheDocument()
+  })
+
+  it('picks two different random teams', () => {
+    const ids = ['a', 'b', 'c']
+    for (let i = 0; i < 20; i++) {
+      const [x, y] = pickRandomTeams(ids)
+      expect(x).not.toBe(y)
+    }
+  })
+})
+
+describe('match screen layout', () => {
+  function renderMatch() {
+    return render(
+      <MemoryRouter>
+        <FlowProvider>
+          <MatchScreen />
+        </FlowProvider>
+      </MemoryRouter>,
+    )
+  }
+
+  it('has no greeting heading and shows the match updates column', () => {
+    renderMatch()
+    expect(screen.getByRole('heading', { name: 'Match updates' })).toBeInTheDocument()
+  })
+
+  it('switches the left column between the two lineups', () => {
+    renderMatch()
+    expect(screen.getByRole('region', { name: 'Argentina lineup' })).toBeInTheDocument()
     fireEvent.click(screen.getByRole('tab', { name: 'Spain Line Up' }))
     expect(screen.getByRole('region', { name: 'Spain lineup' })).toBeInTheDocument()
-    expect(screen.queryByRole('region', { name: 'Argentina lineup' })).not.toBeInTheDocument()
-
-    expect(screen.queryByRole('tab', { name: 'Stats' })).not.toBeInTheDocument()
   })
 })

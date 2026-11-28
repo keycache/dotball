@@ -276,11 +276,169 @@ Goal events and scorer names
 -   New teams can be added by data files without changing simulation
     systems.
 
+## Phase 11 --- Multi-screen flow decisions
+
+Decisions (confirmed): pure simulation, the user picks both teams; about
+8 national teams with 18--23 player squads in hand-written JSON; five
+hand-written attributes per player; formation chosen per team with
+random auto-fill and a Reshuffle button; react-router with URLs; a skip
+and pause control on the second-half countdown and the end-of-match
+hold; results actions are "Play again" (same teams) and "New match".
+
+Flow: Start → Team selection → Line ups → Match → Results.
+
+-   Routes: `/`, `/teams`, `/lineups`, `/match`, `/results`.
+-   GitHub Pages cannot serve deep links, so use `HashRouter` (no
+    `404.html` fallback needed). Vite base stays `/dotball/`.
+-   Selection state (teams, formations, chosen XI) lives in a small
+    context/store; direct navigation to a later route without the
+    required state redirects to the nearest valid earlier screen.
+-   Back buttons on Teams and Line ups only; no back during a match.
+
+## Phase 12 --- Squad and attribute data
+
+### Work
+
+-   Replace the single `rating` with five attributes (1--100):
+    `attack` (in possession), `defend` (out of possession),
+    `transitionToAttack`, `transitionToDefense`, `ballControl`.
+-   Extend the team JSON schema and loader validation; keep the loader
+    rejecting missing or out-of-range values.
+-   Add about 6 more national teams (8 total) with 18--23 player
+    squads, each player tagged with a position group
+    (GK/DEF/MID/FWD) and a specific position. Ratings are approximate
+    gameplay values, not official data.
+-   Hand-write all five attributes for every player (Argentina and
+    Spain included).
+-   Keep an `overall` helper (position-weighted mean) only for display
+    and for any legacy caller.
+
+### Acceptance criteria
+
+-   Every squad has at least 2 GKs and enough players per group to fill
+    every formation offered.
+-   Loader tests cover missing, out-of-range and duplicate-id data.
+-   Adding a country is still data-only.
+
+## Phase 13 --- Start and team selection screens
+
+### Work
+
+-   Start screen: short game description and a large centred
+    "Let's Play" button to `/teams`.
+-   Team selection: grid of all teams (flag/colour chip, name) to pick
+    team 1 and team 2, plus a "Random teams" button. The same team
+    cannot be picked twice.
+-   "Next: Line Ups" is disabled until two different teams are chosen.
+-   Mobile friendly (single column, large tap targets).
+
+### Acceptance criteria
+
+-   Random selection always yields two different teams.
+-   Button enablement and navigation are covered by UI tests.
+
+## Phase 14 --- Line up selection
+
+### Work
+
+-   Per team: choose a formation from those in `src/data/formations`.
+-   After a formation is chosen, auto-select the XI randomly from the
+    squad by each slot's position group (one GK, rest by slot); a
+    "Reshuffle" button redraws. Selection is seeded so tests are
+    deterministic.
+-   Show the pitch-style or list view of both XIs with their five
+    attributes (compact) and each team's average per attribute.
+-   "Next: Start Game" is enabled only when both XIs are complete.
+-   Pass the chosen XIs and formations into the `Simulation` instead of
+    the fixed `TEAMS` roster.
+
+### Acceptance criteria
+
+-   The XI always matches the formation's slots; no player is used
+    twice; substitutes stay on the bench (unused).
+-   Reshuffle changes the XI without changing the formation.
+
+## Phase 15 --- Attribute-driven match mechanics
+
+### Work
+
+-   In possession: `attack` and `ballControl` drive pass and shot
+    quality, dribble hold and loss-of-ball resistance.
+-   Out of possession: `defend` drives tackle, interception and
+    marking quality.
+-   `transitionToAttack` / `transitionToDefense`: scale how fast and how
+    far a player moves, and how quickly they react, for a short window
+    (about 3 s) after possession changes team.
+-   `ballControl` also drives first-touch success on loose-ball
+    contests.
+-   When several players converge on the ball, resolve the contest
+    using the attacker's `attack` + `ballControl` against nearby
+    defenders' `defend`, with the existing probability helpers updated
+    to take attributes instead of a single rating.
+-   Goalkeepers use `defend` for saves.
+-   Re-tune probabilities so matches stay at about 1--3 goals per
+    60 s match across random team pairings.
+
+### Acceptance criteria
+
+-   Seeded tests show a stronger side (higher attributes) wins more
+    often over many matches, without making results deterministic.
+-   Existing regression and determinism tests still pass with the new
+    inputs.
+
+## Phase 16 --- Single-column match screen
+
+### Work
+
+-   One column, same layout on desktop and mobile:
+    1.  Row 1: Restart, Pause, Camera zoom.
+    2.  Row 2: time controls (half length, start; clock and score).
+    3.  Row 3: the pitch.
+    4.  Row 4: two tabs, "Match Updates" and "Stats".
+-   Remove the line-up column from the match screen.
+-   Keep the layout stable between pre-match, live and full-time (no
+    shifts).
+-   Second half: replace the manual button with an automatic 5 s
+    countdown overlay, with Skip and Pause buttons; the clock stays
+    frozen during the countdown.
+
+### Acceptance criteria
+
+-   Layout is verified at desktop and phone widths.
+-   Pausing the countdown holds it; Skip starts the second half
+    immediately.
+
+## Phase 17 --- End of match and results screen
+
+### Work
+
+-   At full-time, stay on the match screen for 5 s. Confetti plays when
+    a team wins; nothing extra on a draw.
+-   Pause and Skip buttons for the hold. Pausing freezes the timer but
+    confetti keeps animating. Then navigate to `/results`.
+-   Results screen: final score, winner banner, the same team stats as
+    the Stats tab, plus extras:
+    -   top scorer(s) and player of the match,
+    -   pass accuracy per team,
+    -   shot map (shot origins and outcomes on a mini pitch),
+    -   possession timeline (by minute or 5 s bucket),
+    -   per-player table (goals, shots, passes, tackles),
+    -   ratings versus performance (each player's attribute average
+        against a performance score derived from events).
+-   Actions: "Play again" (same teams and line ups, new seed) and
+    "New match" (back to the start screen).
+-   This relaxes the earlier "team-level statistics only" decision:
+    player-level stats are now derived from the event log.
+
+### Acceptance criteria
+
+-   Every extra stat is computed from events and has unit tests.
+-   Direct navigation to `/results` without a finished match redirects
+    away.
+
 ## Deferred features
 
--   More national teams and random country selection.
--   Player-specific attributes (pace, passing, shooting, defending,
-    stamina).
+-   Player-specific physical attributes (pace, stamina).
 -   Substitutions, injuries, cards and fouls.
 -   Offside and advanced rules.
 -   Extra time and penalty shootouts.

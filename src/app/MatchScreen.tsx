@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { useFlow } from './flow/useFlow'
 import Confetti from '../components/Confetti'
 import SoccerField from '../components/SoccerField'
 import StatsTable from '../components/StatsTable'
@@ -94,6 +96,8 @@ function summarise(simulation: Simulation): MatchSummary {
 
 /** Three columns: lineups/stats tabs, the pitch with match controls, and the live match updates. */
 export default function MatchScreen() {
+  const flow = useFlow()
+  const navigate = useNavigate()
   const [home, away] = TEAMS
   const [halfSeconds, setHalfSeconds] = useState<number>(MATCH.halfDurationSeconds)
   const [zoomEnabled, setZoomEnabled] = useState(false)
@@ -261,6 +265,18 @@ export default function MatchScreen() {
             {summary.phase === 'FULL_TIME' && `Final Result: ${summary.result}`}
           </span>
           {summary.phase === 'FULL_TIME' && summary.result !== 'Draw' && <Confetti />}
+          {summary.phase === 'FULL_TIME' && (
+            <button
+              type="button"
+              className={`${buttonClass} mt-1`}
+              onClick={() => {
+                flow.finishMatch()
+                navigate('/results')
+              }}
+            >
+              View results
+            </button>
+          )}
         </div>
         <div className="min-h-0 flex-1">
           <SoccerField getSnapshot={getSnapshot} zoomEnabled={zoomEnabled} />
