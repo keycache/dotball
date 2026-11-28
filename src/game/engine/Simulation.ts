@@ -21,6 +21,17 @@ import {
 } from './matchEvents'
 import { createRandom, type Random } from './random'
 
+export const POSSESSION_BUCKET_SECONDS = 5
+
+/** Shot position normalised to the attack: x is the share of pitch length to the goal, y across. */
+function shotOrigin(shooter: PlayerState, goalLineX: number): { x: number; y: number } {
+  const { y, width, height } = PITCH.boundary
+  return {
+    x: Math.min(1, Math.abs(goalLineX - shooter.x) / width),
+    y: Math.min(1, Math.max(0, (shooter.y - y) / height)),
+  }
+}
+
 interface ActivePass {
   passerId: string
   teamId: string
@@ -56,6 +67,8 @@ export class Simulation {
   readonly halfDurationSeconds: number
   /** Seconds each team has held the ball under control. */
   readonly possessionSeconds: Record<string, number>
+  /** Controlled-ball seconds per team in consecutive buckets of match time. */
+  readonly possessionBuckets: Record<string, number>[] = []
   readonly events: MatchEvent[] = []
 
   private sides: Record<string, PitchSide>
@@ -193,6 +206,11 @@ export class Simulation {
     // Possession counts controlled-ball time only; loose and in-flight balls are excluded.
     if (this.ball.mode === 'CONTROLLED' && this.possessionTeamId) {
       this.possessionSeconds[this.possessionTeamId] += dt
+      const bucket = Math.floor(this.elapsedSeconds / POSSESSION_BUCKET_SECONDS)
+      while (this.possessionBuckets.length <= bucket) {
+        this.possessionBuckets.push(Object.fromEntries(this.teams.map((t) => [t.id, 0])))
+      }
+      this.possessionBuckets[bucket][this.possessionTeamId] += dt
     }
     this.elapsedSeconds += dt
     this.halfElapsedSeconds += dt
@@ -355,6 +373,7 @@ export class Simulation {
       teamId: shooter.teamId,
       playerId: shooter.playerId,
       onTarget: result.onTarget,
+      ...shotOrigin(shooter, goalLineX),
     })
   }
 

@@ -1,5 +1,14 @@
 import { createContext } from 'react'
+import type { MatchEvent, TeamStats } from '../../game/engine/matchEvents'
 import type { TeamDefinition } from '../../game/models/types'
+
+/** Everything the results screen needs from a finished match. */
+export interface MatchResult {
+  teams: [TeamDefinition, TeamDefinition]
+  events: MatchEvent[]
+  stats: [TeamStats, TeamStats]
+  possessionBuckets: Record<string, number>[]
+}
 
 /** Selections made on the screens before the match; later screens depend on earlier ones. */
 export interface FlowState {
@@ -7,13 +16,14 @@ export interface FlowState {
   teamIds: [string, string] | undefined
   /** The teams with their chosen formation and XI, once confirmed (same order as teamIds). */
   lineups: [TeamDefinition, TeamDefinition] | undefined
-  matchFinished: boolean
+  /** Set when a match reaches full-time. */
+  matchResult: MatchResult | undefined
 }
 
 export interface FlowApi extends FlowState {
   selectTeams: (teamIds: [string, string]) => void
   confirmLineups: (lineups: [TeamDefinition, TeamDefinition]) => void
-  finishMatch: () => void
+  finishMatch: (result: MatchResult) => void
   /** Keeps the teams and line ups but allows a new match to be played. */
   playAgain: () => void
   /** Clears every selection. */
@@ -23,7 +33,7 @@ export interface FlowApi extends FlowState {
 export const INITIAL_FLOW: FlowState = {
   teamIds: undefined,
   lineups: undefined,
-  matchFinished: false,
+  matchResult: undefined,
 }
 
 export const FlowContext = createContext<FlowApi | undefined>(undefined)

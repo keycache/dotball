@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCountdown } from './useCountdown'
 
 interface HalfTimeCountdownProps {
   seconds?: number
@@ -8,21 +8,7 @@ interface HalfTimeCountdownProps {
 
 /** Overlay shown on the pitch at half-time; mounting starts the countdown. */
 export default function HalfTimeCountdown({ seconds = 5, onDone }: HalfTimeCountdownProps) {
-  const [remainingMs, setRemainingMs] = useState(seconds * 1000)
-  const [paused, setPaused] = useState(false)
-
-  useEffect(() => {
-    if (paused) return
-    const id = setInterval(() => setRemainingMs((ms) => Math.max(0, ms - 100)), 100)
-    return () => clearInterval(id)
-  }, [paused])
-
-  useEffect(() => {
-    if (remainingMs <= 0) onDone()
-    // onDone is intentionally excluded: it is called once when the countdown completes.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [remainingMs])
-
+  const { secondsLeft, paused, togglePause, skip } = useCountdown(seconds, onDone)
   const buttonClass = 'rounded bg-slate-700 px-3 py-2 text-sm text-white hover:bg-slate-600'
   return (
     <div
@@ -31,12 +17,12 @@ export default function HalfTimeCountdown({ seconds = 5, onDone }: HalfTimeCount
       aria-label="Second half countdown"
     >
       <p className="text-sm text-slate-300">Second half starts in</p>
-      <p className="text-5xl font-bold tabular-nums">{Math.ceil(remainingMs / 1000)}</p>
+      <p className="text-5xl font-bold tabular-nums">{secondsLeft}</p>
       <div className="flex gap-2">
-        <button type="button" className={buttonClass} onClick={() => setPaused((p) => !p)}>
+        <button type="button" className={buttonClass} onClick={togglePause}>
           {paused ? 'Resume countdown' : 'Pause countdown'}
         </button>
-        <button type="button" className={buttonClass} onClick={onDone}>
+        <button type="button" className={buttonClass} onClick={skip}>
           Skip
         </button>
       </div>

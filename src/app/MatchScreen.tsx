@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useFlow } from './flow/useFlow'
 import Confetti from '../components/Confetti'
+import FullTimeHold from '../components/FullTimeHold'
 import HalfTimeCountdown from '../components/HalfTimeCountdown'
 import SoccerField from '../components/SoccerField'
 import StatsTable from '../components/StatsTable'
@@ -136,6 +137,16 @@ export default function MatchScreen() {
     simulationRef.current.startSecondHalf()
     refreshSummary()
   }
+  const goToResults = () => {
+    const simulation = simulationRef.current
+    flow.finishMatch({
+      teams: [teams[0], teams[1]],
+      events: [...simulation.events],
+      stats: simulation.teamStats(),
+      possessionBuckets: simulation.possessionBuckets.map((bucket) => ({ ...bucket })),
+    })
+    navigate('/results')
+  }
   const buttonClass =
     'rounded bg-slate-700 px-3 py-2 text-sm text-white hover:bg-slate-600 disabled:opacity-40'
   const tabClass = (active: boolean) =>
@@ -217,16 +228,9 @@ export default function MatchScreen() {
           {summary.phase === 'FULL_TIME' && `Final Result: ${summary.result}`}
         </span>
         {summary.phase === 'FULL_TIME' && summary.result !== 'Draw' && <Confetti />}
-        <button
-          type="button"
-          className={`${buttonClass} ${summary.phase === 'FULL_TIME' ? '' : 'invisible'}`}
-          onClick={() => {
-            flow.finishMatch()
-            navigate('/results')
-          }}
-        >
-          View results
-        </button>
+        <div className="flex min-h-10 items-center">
+          {summary.phase === 'FULL_TIME' && <FullTimeHold onDone={goToResults} />}
+        </div>
       </div>
 
       <div className="relative aspect-[1050/680] w-full">

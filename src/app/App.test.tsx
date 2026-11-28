@@ -1,6 +1,13 @@
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { useEffect } from 'react'
 import { MemoryRouter } from 'react-router-dom'
 import App from './App'
+import FullTimeHold from '../components/FullTimeHold'
+import { ALL_TEAMS } from '../data/loadTeams'
+import { createRandom } from '../game/engine/random'
+import { Simulation } from '../game/engine/Simulation'
+import ResultsScreen from './screens/ResultsScreen'
+import { useFlow } from './flow/useFlow'
 import HalfTimeCountdown from '../components/HalfTimeCountdown'
 import FlowProvider from './flow/FlowProvider'
 import MatchScreen from './MatchScreen'
@@ -143,5 +150,61 @@ describe('half-time countdown', () => {
     render(<HalfTimeCountdown onDone={onDone} />)
     fireEvent.click(screen.getByRole('button', { name: 'Skip' }))
     expect(onDone).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe('full-time hold', () => {
+  beforeEach(() => vi.useFakeTimers())
+  afterEach(() => vi.useRealTimers())
+
+  it('waits 5 seconds, freezes while paused, and calls done only once', () => {
+    const onDone = vi.fn()
+    render(<FullTimeHold onDone={onDone} />)
+    act(() => vi.advanceTimersByTime(2000))
+    fireEvent.click(screen.getByRole('button', { name: 'Pause hold' }))
+    act(() => vi.advanceTimersByTime(10000))
+    expect(onDone).not.toHaveBeenCalled()
+    fireEvent.click(screen.getByRole('button', { name: 'Resume hold' }))
+    act(() => vi.advanceTimersByTime(3000))
+    fireEvent.click(screen.getByRole('button', { name: 'Skip to results' }))
+    expect(onDone).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe('results screen', () => {
+  function Seed() {
+    const flow = useFlow()
+    useEffect(() => {
+      const sim = new Simulation([ALL_TEAMS[0], ALL_TEAMS[1]], 1, createRandom(3), {
+        halfDurationSeconds: 30,
+      })
+      for (let i = 0; i < 60 * 40; i++) sim.step()
+      flow.finishMatch({
+        teams: [ALL_TEAMS[0], ALL_TEAMS[1]],
+        events: [...sim.events],
+        stats: sim.teamStats(),
+        possessionBuckets: sim.possessionBuckets,
+      })
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [])
+    return flow.matchResult ? <ResultsScreen /> : null
+  }
+
+  it('shows the score, extra statistics and both actions', async () => {
+    render(
+      <MemoryRouter>
+        <FlowProvider>
+          <Seed />
+        </FlowProvider>
+      </MemoryRouter>,
+    )
+    expect(await screen.findByLabelText('Final score')).toBeInTheDocument()
+    expect(screen.getByLabelText('Shot map')).toBeInTheDocument()
+    expect(screen.getByLabelText('Possession timeline')).toBeInTheDocument()
+    expect(screen.getByRole('table', { name: 'Player statistics' })).toBeInTheDocument()
+    expect(screen.getByRole('table', { name: 'Ratings versus performance' })).toBeInTheDocument()
+    expect(screen.getByText(/Player of the match/)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Play again' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'New match' })).toBeInTheDocument()
   })
 })

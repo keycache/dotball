@@ -1,1 +1,7 @@
 @import 'tailwindcss';
+
+/* Keeps overscroll and any area outside the app dark instead of white. */
+html,
+body {
+  background-color: #0f172a;
+}

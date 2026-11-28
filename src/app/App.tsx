@@ -11,7 +11,7 @@ import TeamSelectScreen from './screens/TeamSelectScreen'
 export default function App() {
   return (
     <FlowProvider>
-      <main className="flex min-h-screen flex-col bg-slate-900 lg:h-screen">
+      <main className="flex min-h-screen flex-col bg-slate-900">
         <Routes>
           <Route path="/" element={<StartScreen />} />
           <Route

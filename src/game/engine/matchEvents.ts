@@ -21,6 +21,9 @@ export interface MatchEvent {
   otherPlayerId?: string
   /** SHOT only: whether the path crosses the goal line between the posts. */
   onTarget?: boolean
+  /** SHOT only: where the shot was taken. x = 0 at the attacked goal line, 1 at the shooter's own; y = 0..1 across. */
+  x?: number
+  y?: number
 }
 
 export interface PassStats {
