@@ -194,3 +194,9 @@ export const ALL_TEAMS: TeamDefinition[] = [
 
 /** Argentina first, Spain second: Argentina takes the first-half kickoff. */
 export const TEAMS: [TeamDefinition, TeamDefinition] = [ALL_TEAMS[0], ALL_TEAMS[1]]
+
+export function findTeam(id: string): TeamDefinition {
+  const team = ALL_TEAMS.find((candidate) => candidate.id === id)
+  if (!team) throw new Error(`Unknown team "${id}"`)
+  return team
+}

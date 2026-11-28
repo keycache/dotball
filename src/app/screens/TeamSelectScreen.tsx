@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { TEAMS } from '../../data/loadTeams'
+import { ALL_TEAMS } from '../../data/loadTeams'
 import { useFlow } from '../flow/useFlow'
 import { pickRandomTeams } from '../flow/pickRandomTeams'
 
@@ -37,16 +37,21 @@ export default function TeamSelectScreen() {
           >
             <h2 className="mb-2 font-semibold text-slate-200">{SLOT_LABELS[slot]}</h2>
             <div className="flex flex-col gap-2">
-              {TEAMS.map((team) => (
+              {ALL_TEAMS.map((team) => (
                 <button
                   key={team.id}
                   type="button"
                   aria-pressed={picks[slot] === team.id}
-                  className={`rounded px-3 py-3 text-left text-white ${
+                  className={`flex min-h-12 items-center gap-3 rounded px-3 py-3 text-left text-white ${
                     picks[slot] === team.id ? 'bg-emerald-600' : 'bg-slate-700 hover:bg-slate-600'
                   }`}
                   onClick={() => choose(slot, team.id)}
                 >
+                  <span
+                    aria-hidden="true"
+                    className="inline-block h-4 w-4 shrink-0 rounded-full border border-white/60"
+                    style={{ backgroundColor: team.primaryColor }}
+                  />
                   {team.country}
                 </button>
               ))}
@@ -65,7 +70,7 @@ export default function TeamSelectScreen() {
         <button
           type="button"
           className="rounded bg-slate-700 px-4 py-2 text-white hover:bg-slate-600"
-          onClick={() => setPicks(pickRandomTeams(TEAMS.map((t) => t.id)))}
+          onClick={() => setPicks(pickRandomTeams(ALL_TEAMS.map((t) => t.id)))}
         >
           Random teams
         </button>

@@ -36,6 +36,21 @@ describe('screen flow', () => {
     expect(screen.getByRole('heading', { name: 'Match updates' })).toBeInTheDocument()
   })
 
+  it('plays the teams that were selected, not a fixed pairing', async () => {
+    renderApp()
+    fireEvent.click(screen.getByRole('link', { name: /let.s play/i }))
+    expect(
+      within(screen.getByRole('group', { name: 'Team 1' })).getAllByRole('button'),
+    ).toHaveLength(8)
+    fireEvent.click(within(screen.getByRole('group', { name: 'Team 1' })).getByText('Brazil'))
+    fireEvent.click(within(screen.getByRole('group', { name: 'Team 2' })).getByText('France'))
+    fireEvent.click(screen.getByRole('button', { name: 'Next: Line Ups' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Next: Start Game' }))
+    expect((await screen.findAllByText(/BRA/)).length).toBeGreaterThan(0)
+    expect(screen.getAllByText(/FRA/).length).toBeGreaterThan(0)
+    expect(screen.queryAllByText(/ARG/)).toHaveLength(0)
+  })
+
   it('redirects to the teams screen when later screens are opened without selections', () => {
     renderApp('/match')
     expect(screen.getByRole('heading', { name: 'Choose the teams' })).toBeInTheDocument()

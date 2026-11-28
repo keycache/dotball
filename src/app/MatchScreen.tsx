@@ -5,7 +5,8 @@ import Confetti from '../components/Confetti'
 import SoccerField from '../components/SoccerField'
 import StatsTable from '../components/StatsTable'
 import TeamLineup from '../components/TeamLineup'
-import { FORMATIONS, TEAMS } from '../data/loadTeams'
+import { FORMATIONS, TEAMS, findTeam } from '../data/loadTeams'
+import type { TeamDefinition } from '../game/models/types'
 import { FixedStepLoop } from '../game/engine/FixedStepLoop'
 import { buildEventLog, formatMatchTime, type EventLogEntry } from '../game/engine/eventLog'
 import { createRandom } from '../game/engine/random'
@@ -54,41 +55,39 @@ const EMPTY_SUMMARY: MatchSummary = {
   result: '',
 }
 
-function createMatch(halfDurationSeconds: number): Simulation {
-  return new Simulation(TEAMS, 1, createRandom(Math.floor(Math.random() * 2 ** 31)), {
+type MatchTeams = readonly [TeamDefinition, TeamDefinition]
+
+function createMatch(teams: MatchTeams, halfDurationSeconds: number): Simulation {
+  return new Simulation(teams, 1, createRandom(Math.floor(Math.random() * 2 ** 31)), {
     halfDurationSeconds,
     startInPreMatch: true,
   })
 }
 
-function describeResult(simulation: Simulation): string {
-  const [a, b] = TEAMS
+function describeResult(simulation: Simulation, [a, b]: MatchTeams): string {
   const diff = simulation.score(a.id) - simulation.score(b.id)
   if (diff === 0) return 'Draw'
   return `${(diff > 0 ? a : b).country} WINS!`
 }
 
-const PLAYER_NAMES = new Map(
-  TEAMS.flatMap((t) => t.players.map((p) => [p.id, p.lastName] as const)),
-)
-const nameOf = (id: string | undefined) => PLAYER_NAMES.get(id ?? '') ?? 'Unknown'
-
-function summarise(simulation: Simulation): MatchSummary {
+function summarise(simulation: Simulation, teams: MatchTeams): MatchSummary {
   const { events } = simulation
+  const names = new Map(teams.flatMap((t) => t.players.map((p) => [p.id, p.lastName] as const)))
+  const nameOf = (id: string | undefined) => names.get(id ?? '') ?? 'Unknown'
   return {
     phase: simulation.phase,
     clock: formatMatchTime(simulation.remainingSeconds),
-    result: simulation.phase === 'FULL_TIME' ? describeResult(simulation) : '',
+    result: simulation.phase === 'FULL_TIME' ? describeResult(simulation, teams) : '',
     scoreline: [
-      `${TEAMS[0].shortName} ${simulation.score(TEAMS[0].id)}`,
-      `${simulation.score(TEAMS[1].id)} ${TEAMS[1].shortName}`,
+      `${teams[0].shortName} ${simulation.score(teams[0].id)}`,
+      `${simulation.score(teams[1].id)} ${teams[1].shortName}`,
     ],
     stats: simulation.teamStats(),
     log: buildEventLog(events, nameOf, LOG_LIMIT),
     goals: events
       .filter((e) => e.type === 'GOAL')
       .map((e) => {
-        const team = TEAMS.find((t) => t.id === e.teamId)!
+        const team = teams.find((t) => t.id === e.teamId)!
         return `${nameOf(e.playerId)} (${team.shortName}) ${formatMatchTime(e.timeSeconds)}`
       }),
   }
@@ -98,19 +97,24 @@ function summarise(simulation: Simulation): MatchSummary {
 export default function MatchScreen() {
   const flow = useFlow()
   const navigate = useNavigate()
-  const [home, away] = TEAMS
+  const teams = useMemo<MatchTeams>(
+    () =>
+      flow.teamIds ? [findTeam(flow.teamIds[0]), findTeam(flow.teamIds[1])] : [TEAMS[0], TEAMS[1]],
+    [flow.teamIds],
+  )
+  const [home, away] = teams
   const [halfSeconds, setHalfSeconds] = useState<number>(MATCH.halfDurationSeconds)
   const [zoomEnabled, setZoomEnabled] = useState(false)
   const [tab, setTab] = useState<LeftTab>('home')
-  const simulationRef = useRef(createMatch(MATCH.halfDurationSeconds))
+  const simulationRef = useRef<Simulation>(createMatch(teams, MATCH.halfDurationSeconds))
   const pausedRef = useRef(false)
   const [paused, setPaused] = useState(false)
   const [summary, setSummary] = useState<MatchSummary>(EMPTY_SUMMARY)
 
   useEffect(() => {
-    const id = setInterval(() => setSummary(summarise(simulationRef.current)), 250)
+    const id = setInterval(() => setSummary(summarise(simulationRef.current, teams)), 250)
     return () => clearInterval(id)
-  }, [])
+  }, [teams])
   useEffect(() => {
     const loop = new FixedStepLoop()
     let last = performance.now()
@@ -191,7 +195,7 @@ export default function MatchScreen() {
             type="button"
             className={buttonClass}
             onClick={() => {
-              simulationRef.current = createMatch(halfSeconds)
+              simulationRef.current = createMatch(teams, halfSeconds)
               pausedRef.current = false
               setPaused(false)
             }}
@@ -218,7 +222,7 @@ export default function MatchScreen() {
                 onChange={(e) => {
                   const seconds = Number(e.target.value)
                   setHalfSeconds(seconds)
-                  simulationRef.current = createMatch(seconds)
+                  simulationRef.current = createMatch(teams, seconds)
                 }}
               >
                 {HALF_DURATION_OPTIONS.map((seconds) => (
