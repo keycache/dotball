@@ -77,6 +77,11 @@ export const PASSING = {
   laneIgnoreNearPasser: 35,
 } as const
 
+export const MATCH = {
+  /** Length of each half in simulation seconds. */
+  halfDurationSeconds: 30,
+} as const
+
 export const SHOOTING = {
   /** Maximum distance from goal-mouth centre at which a player considers shooting. */
   maxRange: 320,

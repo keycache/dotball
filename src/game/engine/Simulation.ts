@@ -27,15 +27,28 @@ interface ActiveShot {
   saveAttempted: boolean
 }
 
+export type MatchPhase = 'PRE_MATCH' | 'FIRST_HALF' | 'HALF_TIME' | 'SECOND_HALF' | 'FULL_TIME'
+
+export interface SimulationOptions {
+  /** Length of each half in simulation seconds; unlimited when omitted. */
+  halfDurationSeconds?: number
+  /** Wait in PRE_MATCH until start() is called instead of playing immediately. */
+  startInPreMatch?: boolean
+}
+
 /** Owns the mutable match state and advances it one fixed step at a time. */
 export class Simulation {
   players: PlayerState[]
   ball: BallState
   possessionTeamId?: string
+  /** Total simulated match time; does not advance during pauses, goal freezes or breaks. */
   elapsedSeconds = 0
+  phase: MatchPhase
+  halfElapsedSeconds = 0
+  readonly halfDurationSeconds: number
   readonly events: MatchEvent[] = []
 
-  private readonly sides: Record<string, PitchSide>
+  private sides: Record<string, PitchSide>
   private readonly targets = new Map<string, Point>()
   private readonly definitions
   private decisionTimer = 0
@@ -50,9 +63,12 @@ export class Simulation {
 
   constructor(
     private readonly teams: readonly [TeamDefinition, TeamDefinition],
-    private readonly half: Half = 1,
+    private half: Half = 1,
     private readonly random: Random = createRandom(1),
+    options: SimulationOptions = {},
   ) {
+    this.halfDurationSeconds = options.halfDurationSeconds ?? Infinity
+    this.phase = options.startInPreMatch ? 'PRE_MATCH' : half === 1 ? 'FIRST_HALF' : 'SECOND_HALF'
     const setup = createKickoffSetup(teams, half)
     this.players = setup.players
     this.ball = setup.ball
@@ -62,7 +78,41 @@ export class Simulation {
     this.decide()
   }
 
+  /** Whether the clock is running and players are in play. */
+  get isPlaying(): boolean {
+    return this.phase === 'FIRST_HALF' || this.phase === 'SECOND_HALF'
+  }
+
+  /** Kicks off the first half from PRE_MATCH. */
+  start(): void {
+    if (this.phase === 'PRE_MATCH') this.phase = 'FIRST_HALF'
+  }
+
+  /** Leaves half-time: sides switch and the second half starts with Spain's kickoff. */
+  startSecondHalf(): void {
+    if (this.phase !== 'HALF_TIME') return
+    this.half = 2
+    this.sides = defendingSides(this.teams, 2)
+    this.halfElapsedSeconds = 0
+    this.phase = 'SECOND_HALF'
+    this.restartTeamId = undefined
+    this.resetToKickoff()
+  }
+
+  /** Seconds left in the current half. */
+  get remainingSeconds(): number {
+    return Math.max(0, this.halfDurationSeconds - this.halfElapsedSeconds)
+  }
+
+  private endHalfIfTimeUp(): void {
+    if (this.halfElapsedSeconds < this.halfDurationSeconds) return
+    this.activePass = undefined
+    this.activeShot = undefined
+    this.phase = this.phase === 'FIRST_HALF' ? 'HALF_TIME' : 'FULL_TIME'
+  }
+
   step(dt: number = SIM.stepSeconds): void {
+    if (!this.isPlaying) return
     if (this.goalPauseSeconds > 0) {
       this.goalPauseSeconds -= dt
       if (this.goalPauseSeconds <= 0) this.restartAfterGoal()
@@ -122,7 +172,9 @@ export class Simulation {
       ? this.players.find((p) => p.playerId === this.ball.ownerPlayerId)?.teamId
       : this.possessionTeamId
     this.elapsedSeconds += dt
+    this.halfElapsedSeconds += dt
     this.trackHoldTime(dt)
+    this.endHalfIfTimeUp()
   }
 
   /** Development helper: releases the ball in a random direction. */
@@ -354,6 +406,11 @@ export class Simulation {
 
   /** Resets everyone to kickoff positions at the centre; the conceding team kicks off. */
   private restartAfterGoal(): void {
+    this.resetToKickoff()
+    this.restartTeamId = undefined
+  }
+
+  private resetToKickoff(): void {
     const setup = createKickoffSetup(this.teams, this.half, this.restartTeamId)
     this.players = setup.players
     this.ball = setup.ball
@@ -364,7 +421,6 @@ export class Simulation {
     this.heldOwnerId = undefined
     this.heldSeconds = 0
     this.targets.clear()
-    this.restartTeamId = undefined
     this.decide()
   }
 

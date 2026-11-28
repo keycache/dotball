@@ -4,12 +4,47 @@ import TeamLineup from '../components/TeamLineup'
 import { FORMATIONS, TEAMS } from '../data/loadTeams'
 import { FixedStepLoop } from '../game/engine/FixedStepLoop'
 import { computePassStats, computeShotStats } from '../game/engine/matchEvents'
-import { Simulation } from '../game/engine/Simulation'
+import { Simulation, type MatchPhase } from '../game/engine/Simulation'
+import { MATCH } from '../game/config/constants'
 
 interface MatchSummary {
   scoreline: string
   stats: string[]
   goals: string[]
+  phase: MatchPhase
+  clock: string
+  result: string
+}
+
+const PHASE_LABELS: Record<MatchPhase, string> = {
+  PRE_MATCH: 'Pre-match',
+  FIRST_HALF: '1st half',
+  HALF_TIME: 'Half-time',
+  SECOND_HALF: '2nd half',
+  FULL_TIME: 'Full-time',
+}
+
+const EMPTY_SUMMARY: MatchSummary = {
+  scoreline: '',
+  stats: [],
+  goals: [],
+  phase: 'PRE_MATCH',
+  clock: '',
+  result: '',
+}
+
+function createMatch(): Simulation {
+  return new Simulation(TEAMS, 1, undefined, {
+    halfDurationSeconds: MATCH.halfDurationSeconds,
+    startInPreMatch: true,
+  })
+}
+
+function describeResult(simulation: Simulation): string {
+  const [a, b] = TEAMS
+  const diff = simulation.score(a.id) - simulation.score(b.id)
+  if (diff === 0) return 'Draw'
+  return `${(diff > 0 ? a : b).country} win`
 }
 
 const PLAYER_NAMES = new Map(
@@ -24,6 +59,9 @@ function formatClock(seconds: number): string {
 function summarise(simulation: Simulation): MatchSummary {
   const { events } = simulation
   return {
+    phase: simulation.phase,
+    clock: formatClock(simulation.remainingSeconds),
+    result: simulation.phase === 'FULL_TIME' ? describeResult(simulation) : '',
     scoreline: TEAMS.map((t) => `${t.shortName} ${simulation.score(t.id)}`).join(' - '),
     stats: TEAMS.map((team) => {
       const pass = computePassStats(events, team.id)
@@ -42,10 +80,10 @@ function summarise(simulation: Simulation): MatchSummary {
 /** Match view: both lineups beside the pitch; the simulation runs on a fixed step. */
 export default function MatchScreen() {
   const [home, away] = TEAMS
-  const simulationRef = useRef(new Simulation(TEAMS, 1))
+  const simulationRef = useRef(createMatch())
   const pausedRef = useRef(false)
   const [paused, setPaused] = useState(false)
-  const [summary, setSummary] = useState<MatchSummary>({ scoreline: '', stats: [], goals: [] })
+  const [summary, setSummary] = useState<MatchSummary>(EMPTY_SUMMARY)
 
   useEffect(() => {
     const id = setInterval(() => setSummary(summarise(simulationRef.current)), 250)
@@ -105,13 +143,41 @@ export default function MatchScreen() {
             type="button"
             className={buttonClass}
             onClick={() => {
-              simulationRef.current = new Simulation(TEAMS, 1)
+              simulationRef.current = createMatch()
+              pausedRef.current = false
+              setPaused(false)
             }}
           >
-            Reset
+            Restart
           </button>
         </div>
         <div className="text-center text-slate-300">
+          <p className="text-sm font-semibold text-emerald-300">
+            {PHASE_LABELS[summary.phase]}
+            {(summary.phase === 'FIRST_HALF' || summary.phase === 'SECOND_HALF') &&
+              ` · ${summary.clock}`}
+          </p>
+          {summary.phase === 'PRE_MATCH' && (
+            <button
+              type="button"
+              className={buttonClass}
+              onClick={() => simulationRef.current.start()}
+            >
+              Start match
+            </button>
+          )}
+          {summary.phase === 'HALF_TIME' && (
+            <button
+              type="button"
+              className={buttonClass}
+              onClick={() => simulationRef.current.startSecondHalf()}
+            >
+              Start second half
+            </button>
+          )}
+          {summary.phase === 'FULL_TIME' && (
+            <p className="text-sm font-bold text-amber-300">Full-time: {summary.result}</p>
+          )}
           <p className="text-2xl font-bold text-white" aria-label="Score">
             {summary.scoreline}
           </p>
