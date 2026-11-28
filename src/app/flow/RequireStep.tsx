@@ -10,7 +10,7 @@ export default function RequireStep({ step, children }: { step: FlowStep; childr
   if (step === 'teams') return <>{children}</>
   if (!flow.teamIds) return <Navigate to="/teams" replace />
   if (step === 'lineups') return <>{children}</>
-  if (!flow.lineupsConfirmed) return <Navigate to="/lineups" replace />
+  if (!flow.lineups) return <Navigate to="/lineups" replace />
   if (step === 'match') return <>{children}</>
   if (!flow.matchFinished) return <Navigate to="/match" replace />
   return <>{children}</>

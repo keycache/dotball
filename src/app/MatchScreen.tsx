@@ -5,7 +5,7 @@ import Confetti from '../components/Confetti'
 import SoccerField from '../components/SoccerField'
 import StatsTable from '../components/StatsTable'
 import TeamLineup from '../components/TeamLineup'
-import { FORMATIONS, TEAMS, findTeam } from '../data/loadTeams'
+import { FORMATIONS, TEAMS } from '../data/loadTeams'
 import type { TeamDefinition } from '../game/models/types'
 import { FixedStepLoop } from '../game/engine/FixedStepLoop'
 import { buildEventLog, formatMatchTime, type EventLogEntry } from '../game/engine/eventLog'
@@ -97,11 +97,7 @@ function summarise(simulation: Simulation, teams: MatchTeams): MatchSummary {
 export default function MatchScreen() {
   const flow = useFlow()
   const navigate = useNavigate()
-  const teams = useMemo<MatchTeams>(
-    () =>
-      flow.teamIds ? [findTeam(flow.teamIds[0]), findTeam(flow.teamIds[1])] : [TEAMS[0], TEAMS[1]],
-    [flow.teamIds],
-  )
+  const teams = useMemo<MatchTeams>(() => flow.lineups ?? [TEAMS[0], TEAMS[1]], [flow.lineups])
   const [home, away] = teams
   const [halfSeconds, setHalfSeconds] = useState<number>(MATCH.halfDurationSeconds)
   const [zoomEnabled, setZoomEnabled] = useState(false)

@@ -1,12 +1,19 @@
-import type { TeamDefinition } from '../game/models/types'
+import { ATTRIBUTE_KEYS, type TeamDefinition } from '../game/models/types'
 
 interface TeamLineupProps {
   team: TeamDefinition
   formationName: string
   kickoffNote: string
+  /** Show the five attributes (ATT · DEF · T→A · T→D · BC) beside each overall rating. */
+  showAttributes?: boolean
 }
 
-export default function TeamLineup({ team, formationName, kickoffNote }: TeamLineupProps) {
+export default function TeamLineup({
+  team,
+  formationName,
+  kickoffNote,
+  showAttributes = false,
+}: TeamLineupProps) {
   return (
     <section
       aria-label={`${team.country} lineup`}
@@ -34,6 +41,14 @@ export default function TeamLineup({ team, formationName, kickoffNote }: TeamLin
               {player.position}
             </span>
             <span className="flex-1 truncate">{player.name}</span>
+            {showAttributes && (
+              <span
+                className="hidden text-xs tabular-nums text-slate-400 sm:inline"
+                title="Attack / Defend / Transition to attack / Transition to defense / Ball control"
+              >
+                {ATTRIBUTE_KEYS.map((key) => player.attributes[key]).join(' · ')}
+              </span>
+            )}
             <span className="tabular-nums text-slate-300" title="Approximate gameplay rating">
               {player.rating}
             </span>

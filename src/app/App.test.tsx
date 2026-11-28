@@ -51,6 +51,23 @@ describe('screen flow', () => {
     expect(screen.queryAllByText(/ARG/)).toHaveLength(0)
   })
 
+  it('lets the formation be changed on the line ups screen and plays that XI', async () => {
+    renderApp()
+    fireEvent.click(screen.getByRole('link', { name: /let.s play/i }))
+    fireEvent.click(within(screen.getByRole('group', { name: 'Team 1' })).getByText('Brazil'))
+    fireEvent.click(within(screen.getByRole('group', { name: 'Team 2' })).getByText('France'))
+    fireEvent.click(screen.getByRole('button', { name: 'Next: Line Ups' }))
+    fireEvent.change(screen.getByLabelText(/Brazil formation/), { target: { value: '4-2-3-1' } })
+    expect(within(screen.getByLabelText('Brazil lineup')).getByText('4-2-3-1')).toBeInTheDocument()
+    expect(within(screen.getByLabelText('Brazil lineup')).getAllByRole('listitem')).toHaveLength(11)
+    fireEvent.click(screen.getByRole('button', { name: 'Reshuffle Brazil' }))
+    expect(within(screen.getByLabelText('Brazil lineup')).getByText('4-2-3-1')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Next: Start Game' }))
+    expect(
+      within(await screen.findByLabelText('Brazil lineup')).getByText('4-2-3-1'),
+    ).toBeInTheDocument()
+  })
+
   it('redirects to the teams screen when later screens are opened without selections', () => {
     renderApp('/match')
     expect(screen.getByRole('heading', { name: 'Choose the teams' })).toBeInTheDocument()

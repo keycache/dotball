@@ -9,7 +9,7 @@ export default function FlowProvider({ children }: { children: ReactNode }) {
       ...state,
       // Changing teams invalidates any later step.
       selectTeams: (teamIds) => setState({ ...INITIAL_FLOW, teamIds }),
-      confirmLineups: () => setState((s) => ({ ...s, lineupsConfirmed: true })),
+      confirmLineups: (lineups) => setState((s) => ({ ...s, lineups })),
       finishMatch: () => setState((s) => ({ ...s, matchFinished: true })),
       playAgain: () => setState((s) => ({ ...s, matchFinished: false })),
       reset: () => setState(INITIAL_FLOW),
