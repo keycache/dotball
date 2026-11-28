@@ -36,6 +36,13 @@ export const SIM = {
   ballPickupRadius: 10,
 } as const
 
+export const TRANSITION = {
+  /** How long after possession changes team the transition attributes apply. */
+  windowSeconds: 3,
+  /** Attribute 1..100 scales speed between 1 - spread and 1 + spread (centred on 60). */
+  speedSpread: 0.15,
+}
+
 export const POSSESSION = {
   /** Loose ball can be contested by players within this distance. */
   controlRadius: 12,

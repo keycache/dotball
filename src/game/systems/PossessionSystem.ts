@@ -1,5 +1,6 @@
 import { PASSING, POSSESSION, SIM } from '../config/constants'
 import type { Random } from '../engine/random'
+import { possessionQuality } from '../models/types'
 import type { BallState, PlayerDefinition, PlayerState } from '../models/types'
 import { controlChance, interceptChance, tackleChance } from './probabilities'
 
@@ -49,11 +50,11 @@ function attemptReceiveOrIntercept(ctx: PossessionContext): void {
     .sort((a, b) => distanceToBall(a, ball) - distanceToBall(b, ball))
 
   for (const candidate of candidates) {
-    const rating = definitions.get(candidate.playerId)!.rating
+    const { attributes } = definitions.get(candidate.playerId)!
     const isTeammate = candidate.teamId === ball.lastTouchTeamId
     const chance = isTeammate
-      ? controlChance(rating, ballSpeedRatio * 0.5, pressureOn(candidate, players))
-      : interceptChance(rating, ballSpeedRatio)
+      ? controlChance(attributes.ballControl, ballSpeedRatio * 0.5, pressureOn(candidate, players))
+      : interceptChance(attributes.defend, ballSpeedRatio)
     if (random() < chance) {
       giveBall(ctx, candidate)
       return
@@ -70,14 +71,28 @@ function attemptControl(ctx: PossessionContext): void {
     .filter((p) => p.cooldownSeconds <= 0 && distanceToBall(p, ball) <= POSSESSION.controlRadius)
     .sort((a, b) => distanceToBall(a, ball) - distanceToBall(b, ball))
 
+  // Everyone close enough contests the ball: first touch uses ballControl, and among those who
+  // get a touch the winner is decided by attack + ballControl (side that last had it) or defend.
+  const winners: { player: PlayerState; score: number }[] = []
   for (const candidate of candidates) {
-    const rating = definitions.get(candidate.playerId)!.rating
-    if (random() < controlChance(rating, ballSpeedRatio, pressureOn(candidate, players))) {
-      giveBall(ctx, candidate)
-      return
+    const { attributes } = definitions.get(candidate.playerId)!
+    if (
+      random() <
+      controlChance(attributes.ballControl, ballSpeedRatio, pressureOn(candidate, players))
+    ) {
+      const attacking = candidate.teamId === ball.lastTouchTeamId
+      const score = attacking ? possessionQuality(attributes) : attributes.defend
+      winners.push({ player: candidate, score: score + random() * 20 })
+    } else {
+      candidate.cooldownSeconds = POSSESSION.failedControlCooldownSeconds
     }
-    candidate.cooldownSeconds = POSSESSION.failedControlCooldownSeconds
   }
+  if (winners.length === 0) return
+  winners.sort((a, b) => b.score - a.score)
+  for (const loser of winners.slice(1)) {
+    loser.player.cooldownSeconds = POSSESSION.failedControlCooldownSeconds
+  }
+  giveBall(ctx, winners[0].player)
 }
 
 /** Controlled ball: one opposing player at a time may attempt a tackle. */
@@ -98,8 +113,8 @@ function attemptTackle(ctx: PossessionContext): void {
 
   tackler.cooldownSeconds = POSSESSION.tackleCooldownSeconds
   const chance = tackleChance(
-    definitions.get(tackler.playerId)!.rating,
-    definitions.get(carrier.playerId)!.rating,
+    definitions.get(tackler.playerId)!.attributes.defend,
+    possessionQuality(definitions.get(carrier.playerId)!.attributes),
     pressureOn(carrier, players),
   )
   if (random() >= chance) {

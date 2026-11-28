@@ -95,6 +95,11 @@ export function overallRating(position: PlayerPosition, attributes: PlayerAttrib
   return Math.round(ATTRIBUTE_KEYS.reduce((sum, key) => sum + attributes[key] * weights[key], 0))
 }
 
+/** How good a player is on the ball: drives passing, shooting and holding off tackles. */
+export function possessionQuality(attributes: PlayerAttributes): number {
+  return (attributes.attack + attributes.ballControl) / 2
+}
+
 export type PlayerAction =
   'POSITION' | 'CHASE' | 'CONTROL' | 'PASS' | 'SHOOT' | 'TACKLE' | 'INTERCEPT' | 'SUPPORT'
 

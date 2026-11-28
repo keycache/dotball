@@ -1,6 +1,7 @@
-import { PASSING, POSSESSION, SHOOTING, SIM } from '../config/constants'
+import { PASSING, POSSESSION, SHOOTING, SIM, TRANSITION } from '../config/constants'
 import { createKickoffSetup, defendingSides, type Half, type PitchSide } from '../entities/Team'
 import { PITCH } from '../models/pitch'
+import { possessionQuality } from '../models/types'
 import type { BallState, PlayerState, Point, TeamDefinition } from '../models/types'
 import { buildRenderSnapshot } from '../rendering/buildRenderSnapshot'
 import type { RenderSnapshot } from '../rendering/renderSnapshot'
@@ -62,6 +63,7 @@ export class Simulation {
   private readonly definitions
   private decisionTimer = 0
   private possessionLock = 0
+  private transitionSeconds = 0
   private activePass?: ActivePass
   private activeShot?: ActiveShot
   private heldOwnerId?: string
@@ -144,7 +146,7 @@ export class Simulation {
         target,
         separationFor(state, this.players),
         dt,
-        dribbling ? POSSESSION.dribbleSpeedScale : 1,
+        (dribbling ? POSSESSION.dribbleSpeedScale : 1) * this.transitionSpeedScale(state),
       )
     }
 
@@ -180,9 +182,14 @@ export class Simulation {
     this.possessionLock = context.lockSeconds
     if (this.activePass && this.ball.mode === 'CONTROLLED') this.resolvePassByTouch()
 
+    const previousPossessor = this.possessionTeamId
     this.possessionTeamId = this.ball.ownerPlayerId
       ? this.players.find((p) => p.playerId === this.ball.ownerPlayerId)?.teamId
       : this.possessionTeamId
+    if (previousPossessor && this.possessionTeamId !== previousPossessor) {
+      this.transitionSeconds = TRANSITION.windowSeconds
+    }
+    this.transitionSeconds = Math.max(0, this.transitionSeconds - dt)
     // Possession counts controlled-ball time only; loose and in-flight balls are excluded.
     if (this.ball.mode === 'CONTROLLED' && this.possessionTeamId) {
       this.possessionSeconds[this.possessionTeamId] += dt
@@ -191,6 +198,17 @@ export class Simulation {
     this.halfElapsedSeconds += dt
     this.trackHoldTime(dt)
     this.endHalfIfTimeUp()
+  }
+
+  /** For a few seconds after possession changes, the new attackers and the defenders use their transition attributes. */
+  private transitionSpeedScale(state: PlayerState): number {
+    if (this.transitionSeconds <= 0) return 1
+    const { attributes } = this.definitions.get(state.playerId)!
+    const value =
+      state.teamId === this.possessionTeamId
+        ? attributes.transitionToAttack
+        : attributes.transitionToDefense
+    return 1 + TRANSITION.speedSpread * ((value - 60) / 40)
   }
 
   /** Development helper: releases the ball in a random direction. */
@@ -269,7 +287,7 @@ export class Simulation {
       ball,
       passer,
       receiver,
-      this.definitions.get(passer.playerId)!.rating,
+      possessionQuality(this.definitions.get(passer.playerId)!.attributes),
       pressure,
       this.random,
     )
@@ -320,7 +338,7 @@ export class Simulation {
     const result = launchShot(
       this.ball,
       shooter,
-      this.definitions.get(shooter.playerId)!.rating,
+      possessionQuality(this.definitions.get(shooter.playerId)!.attributes),
       goalLineX,
       pressure,
       this.random,
@@ -375,7 +393,14 @@ export class Simulation {
     if (!keeper || Math.hypot(keeper.x - ball.x, keeper.y - ball.y) > SHOOTING.saveReach) return
 
     shot.saveAttempted = true
-    if (!attemptSave(ball, keeper, this.definitions.get(keeper.playerId)!.rating, this.random)) {
+    if (
+      !attemptSave(
+        ball,
+        keeper,
+        this.definitions.get(keeper.playerId)!.attributes.defend,
+        this.random,
+      )
+    ) {
       return
     }
 
