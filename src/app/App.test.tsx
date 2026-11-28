@@ -1,6 +1,7 @@
-import { fireEvent, render, screen, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import App from './App'
+import HalfTimeCountdown from '../components/HalfTimeCountdown'
 import FlowProvider from './flow/FlowProvider'
 import MatchScreen from './MatchScreen'
 import { pickRandomTeams } from './flow/pickRandomTeams'
@@ -63,9 +64,8 @@ describe('screen flow', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Reshuffle Brazil' }))
     expect(within(screen.getByLabelText('Brazil lineup')).getByText('4-2-3-1')).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Next: Start Game' }))
-    expect(
-      within(await screen.findByLabelText('Brazil lineup')).getByText('4-2-3-1'),
-    ).toBeInTheDocument()
+    expect((await screen.findAllByText(/BRA/)).length).toBeGreaterThan(0)
+    expect(screen.queryAllByText(/ARG/)).toHaveLength(0)
   })
 
   it('redirects to the teams screen when later screens are opened without selections', () => {
@@ -98,15 +98,50 @@ describe('match screen layout', () => {
     )
   }
 
-  it('has no greeting heading and shows the match updates column', () => {
+  it('has no greeting heading and shows Match Updates and Stats tabs in one column', () => {
     renderMatch()
     expect(screen.getByRole('heading', { name: 'Match updates' })).toBeInTheDocument()
+    expect(screen.queryByRole('region', { name: /lineup/ })).not.toBeInTheDocument()
+    fireEvent.click(screen.getByRole('tab', { name: 'Stats' }))
+    expect(screen.getByRole('tab', { name: 'Stats' })).toHaveAttribute('aria-selected', 'true')
+    fireEvent.click(screen.getByRole('tab', { name: 'Match Updates' }))
+    expect(screen.getByRole('list', { name: 'Match log' })).toBeInTheDocument()
   })
 
-  it('switches the left column between the two lineups', () => {
+  it('keeps the time controls in place but disabled once the match has started', () => {
     renderMatch()
-    expect(screen.getByRole('region', { name: 'Argentina lineup' })).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('tab', { name: 'Spain Line Up' }))
-    expect(screen.getByRole('region', { name: 'Spain lineup' })).toBeInTheDocument()
+    const start = screen.getByRole('button', { name: 'Start match' })
+    expect(start).toBeEnabled()
+    fireEvent.click(start)
+    return waitFor(() => expect(screen.getByRole('button', { name: 'Start match' })).toBeDisabled())
+  })
+})
+
+describe('half-time countdown', () => {
+  beforeEach(() => vi.useFakeTimers())
+  afterEach(() => vi.useRealTimers())
+
+  it('counts down, can be paused, and starts the second half when it finishes', () => {
+    const onDone = vi.fn()
+    render(<HalfTimeCountdown onDone={onDone} />)
+    expect(screen.getByRole('timer')).toHaveTextContent('5')
+    act(() => vi.advanceTimersByTime(2000))
+    expect(screen.getByRole('timer')).toHaveTextContent('3')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Pause countdown' }))
+    act(() => vi.advanceTimersByTime(10000))
+    expect(screen.getByRole('timer')).toHaveTextContent('3')
+    expect(onDone).not.toHaveBeenCalled()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Resume countdown' }))
+    act(() => vi.advanceTimersByTime(3000))
+    expect(onDone).toHaveBeenCalledTimes(1)
+  })
+
+  it('skips straight to the second half', () => {
+    const onDone = vi.fn()
+    render(<HalfTimeCountdown onDone={onDone} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Skip' }))
+    expect(onDone).toHaveBeenCalledTimes(1)
   })
 })
