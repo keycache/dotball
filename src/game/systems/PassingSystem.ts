@@ -34,6 +34,11 @@ export function pressureCount(player: PlayerState, players: readonly PlayerState
   ).length
 }
 
+export interface PassOption {
+  player: PlayerState
+  score: number
+}
+
 /**
  * Scores eligible teammates by forward progress, open space, distance and lane risk.
  * `attackDirection` is +1 when the team attacks toward increasing x, otherwise -1.
@@ -43,9 +48,9 @@ export function choosePassTarget(
   players: readonly PlayerState[],
   definitions: ReadonlyMap<string, PlayerDefinition>,
   attackDirection: 1 | -1,
-): PlayerState | undefined {
+): PassOption | undefined {
   const opponents = players.filter((p) => p.teamId !== passer.teamId)
-  let best: { player: PlayerState; score: number } | undefined
+  let best: PassOption | undefined
 
   for (const mate of players) {
     if (mate.teamId !== passer.teamId || mate.playerId === passer.playerId) continue
@@ -68,7 +73,7 @@ export function choosePassTarget(
     const score = 0.5 * forward + 0.4 * space - 0.3 * (distance / PASSING.maxDistance) - laneRisk
     if (!best || score > best.score) best = { player: mate, score }
   }
-  return best && best.score >= PASSING.minScore ? best.player : undefined
+  return best && best.score >= PASSING.minScore ? best : undefined
 }
 
 /** Decides whether the owner should pass now: after holding a while, or immediately when pressured. */

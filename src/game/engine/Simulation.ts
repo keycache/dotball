@@ -1,4 +1,4 @@
-import { PASSING, POSSESSION, SIM } from '../config/constants'
+import { PASSING, POSSESSION, SHOOTING, SIM } from '../config/constants'
 import { createKickoffSetup, defendingSides, type Half, type PitchSide } from '../entities/Team'
 import { PITCH } from '../models/pitch'
 import type { BallState, PlayerState, Point, TeamDefinition } from '../models/types'
@@ -9,7 +9,8 @@ import { movePlayer, separationFor } from '../systems/MovementSystem'
 import { choosePassTarget, launchPass, pressureCount, wantsToPass } from '../systems/PassingSystem'
 import { stepPossession } from '../systems/PossessionSystem'
 import { decideTargets } from '../systems/PlayerAI'
-import type { MatchEvent, MatchEventType } from './matchEvents'
+import { attackedGoalLineX, attemptSave, launchShot, shotScore } from '../systems/ShootingSystem'
+import { computeScore, type MatchEvent, type MatchEventType } from './matchEvents'
 import { createRandom, type Random } from './random'
 
 interface ActivePass {
@@ -17,6 +18,13 @@ interface ActivePass {
   teamId: string
   receiverId: string
   looseSeconds: number
+}
+
+interface ActiveShot {
+  shooterId: string
+  teamId: string
+  onTarget: boolean
+  saveAttempted: boolean
 }
 
 /** Owns the mutable match state and advances it one fixed step at a time. */
@@ -33,12 +41,16 @@ export class Simulation {
   private decisionTimer = 0
   private possessionLock = 0
   private activePass?: ActivePass
+  private activeShot?: ActiveShot
   private heldOwnerId?: string
   private heldSeconds = 0
+  /** Remaining freeze after a goal; match time does not advance while it counts down. */
+  private goalPauseSeconds = 0
+  private restartTeamId?: string
 
   constructor(
     private readonly teams: readonly [TeamDefinition, TeamDefinition],
-    half: Half = 1,
+    private readonly half: Half = 1,
     private readonly random: Random = createRandom(1),
   ) {
     const setup = createKickoffSetup(teams, half)
@@ -51,6 +63,12 @@ export class Simulation {
   }
 
   step(dt: number = SIM.stepSeconds): void {
+    if (this.goalPauseSeconds > 0) {
+      this.goalPauseSeconds -= dt
+      if (this.goalPauseSeconds <= 0) this.restartAfterGoal()
+      return
+    }
+
     this.decisionTimer -= dt
     if (this.decisionTimer <= 0) this.decide()
 
@@ -71,6 +89,11 @@ export class Simulation {
     }
 
     stepBall(this.ball, this.players, dt)
+    if (this.ball.mode === 'GOAL') {
+      this.handleGoal()
+      return
+    }
+    this.updateShot()
     // A pass that ends out of play or in the goal without a touch failed. A pass that lands as a
     // loose ball stays open for a short grace period so the receiver can still take it.
     if (this.activePass) {
@@ -102,15 +125,13 @@ export class Simulation {
     this.trackHoldTime(dt)
   }
 
-  /** Development helper: releases the ball in a random direction. Replaced by real shots later. */
+  /** Development helper: releases the ball in a random direction. */
   kickBall(): void {
+    if (this.goalPauseSeconds > 0) return
     this.abortPass()
+    this.abortShot()
     const angle = this.random() * Math.PI * 2
     const ball = this.ball
-    if (ball.mode === 'GOAL') {
-      ball.x = PITCH.centreSpot.x
-      ball.y = PITCH.centreSpot.y
-    }
     const kicker = this.players.find((p) => p.playerId === ball.ownerPlayerId)
     if (kicker) kicker.cooldownSeconds = POSSESSION.tackleCooldownSeconds
     ball.mode = 'LOOSE'
@@ -121,7 +142,9 @@ export class Simulation {
 
   /** Development helper: the nearest player to the ball takes it. */
   giveBallToNearest(): void {
+    if (this.goalPauseSeconds > 0) return
     this.abortPass()
+    this.abortShot()
     const taker = nearestPlayer(this.players, this.ball.x, this.ball.y)
     this.ball.mode = 'CONTROLLED'
     this.ball.ownerPlayerId = taker.playerId
@@ -156,11 +179,23 @@ export class Simulation {
     if (Math.hypot(passer.x - ball.x, passer.y - ball.y) > SIM.ballPickupRadius) return
 
     const pressure = pressureCount(passer, this.players)
-    if (!wantsToPass(this.heldSeconds, pressure, this.random, SIM.decisionsPerSecond)) return
-
     const direction = this.sides[passer.teamId] === 'LEFT' ? 1 : -1
-    const receiver = choosePassTarget(passer, this.players, this.definitions, direction)
-    if (!receiver) return
+    const option = choosePassTarget(passer, this.players, this.definitions, direction)
+
+    const goalLineX = attackedGoalLineX(this.sides[passer.teamId])
+    const shooting = shotScore(passer, goalLineX, pressure)
+    if (
+      shooting >= SHOOTING.minScore &&
+      shooting > (option?.score ?? -1) &&
+      this.random() < SHOOTING.shootChancePerDecision
+    ) {
+      this.takeShot(passer, goalLineX, pressure)
+      return
+    }
+
+    if (!wantsToPass(this.heldSeconds, pressure, this.random, SIM.decisionsPerSecond)) return
+    if (!option) return
+    const receiver = option.player
 
     launchPass(
       ball,
@@ -211,5 +246,129 @@ export class Simulation {
 
   private abortPass(): void {
     if (this.activePass) this.resolvePass('PASS_FAILED')
+  }
+
+  private takeShot(shooter: PlayerState, goalLineX: number, pressure: number): void {
+    const result = launchShot(
+      this.ball,
+      shooter,
+      this.definitions.get(shooter.playerId)!.rating,
+      goalLineX,
+      pressure,
+      this.random,
+    )
+    this.activeShot = {
+      shooterId: shooter.playerId,
+      teamId: shooter.teamId,
+      onTarget: result.onTarget,
+      saveAttempted: false,
+    }
+    this.events.push({
+      type: 'SHOT',
+      timeSeconds: this.elapsedSeconds,
+      teamId: shooter.teamId,
+      playerId: shooter.playerId,
+      onTarget: result.onTarget,
+    })
+  }
+
+  private resolveShot(type: MatchEventType, otherPlayerId?: string): void {
+    const shot = this.activeShot
+    if (!shot) return
+    this.events.push({
+      type,
+      timeSeconds: this.elapsedSeconds,
+      teamId: shot.teamId,
+      playerId: shot.shooterId,
+      otherPlayerId,
+    })
+    this.activeShot = undefined
+  }
+
+  private abortShot(): void {
+    if (this.activeShot) this.resolveShot('SHOT_MISSED')
+  }
+
+  /** Keeper save attempt for on-target shots, and miss detection once the shot is no longer live. */
+  private updateShot(): void {
+    const shot = this.activeShot
+    if (!shot) return
+    const ball = this.ball
+
+    if (ball.mode !== 'SHOT') {
+      this.resolveShot('SHOT_MISSED')
+      return
+    }
+    if (!shot.onTarget || shot.saveAttempted) return
+
+    const keeper = this.players.find(
+      (p) => p.teamId !== shot.teamId && this.definitions.get(p.playerId)!.position === 'GK',
+    )
+    if (!keeper || Math.hypot(keeper.x - ball.x, keeper.y - ball.y) > SHOOTING.saveReach) return
+
+    shot.saveAttempted = true
+    if (!attemptSave(ball, keeper, this.definitions.get(keeper.playerId)!.rating, this.random)) {
+      return
+    }
+
+    this.resolveShot('SHOT_SAVED', keeper.playerId)
+    ball.lastTouchPlayerId = keeper.playerId
+    ball.lastTouchTeamId = keeper.teamId
+    ball.targetX = undefined
+    ball.targetY = undefined
+    if (this.random() < SHOOTING.saveHoldShare) {
+      ball.mode = 'CONTROLLED'
+      ball.ownerPlayerId = keeper.playerId
+      ball.vx = 0
+      ball.vy = 0
+      this.possessionLock = POSSESSION.possessionLockSeconds
+    } else {
+      // Parried back into play, away from the goal.
+      const away = keeper.x < PITCH.length / 2 ? 1 : -1
+      const angle = (this.random() - 0.5) * 1.6
+      ball.mode = 'LOOSE'
+      ball.ownerPlayerId = undefined
+      ball.vx = Math.cos(angle) * away * SHOOTING.parrySpeed
+      ball.vy = Math.sin(angle) * SHOOTING.parrySpeed
+      keeper.cooldownSeconds = POSSESSION.tackleCooldownSeconds
+    }
+  }
+
+  /** Called once when the ball first settles in a goal mouth; starts the freeze before the restart. */
+  private handleGoal(): void {
+    const goalSide: PitchSide = this.ball.x < PITCH.length / 2 ? 'LEFT' : 'RIGHT'
+    const conceding = this.teams.find((t) => this.sides[t.id] === goalSide)!
+    const scoring = this.teams.find((t) => t.id !== conceding.id)!
+
+    this.abortPass()
+    this.resolveShot('SHOT_SCORED')
+    this.events.push({
+      type: 'GOAL',
+      timeSeconds: this.elapsedSeconds,
+      teamId: scoring.id,
+      playerId: this.ball.lastTouchPlayerId ?? '',
+    })
+    this.restartTeamId = conceding.id
+    this.goalPauseSeconds = SHOOTING.goalPauseSeconds
+  }
+
+  /** Resets everyone to kickoff positions at the centre; the conceding team kicks off. */
+  private restartAfterGoal(): void {
+    const setup = createKickoffSetup(this.teams, this.half, this.restartTeamId)
+    this.players = setup.players
+    this.ball = setup.ball
+    this.possessionTeamId = setup.possessionTeamId
+    this.possessionLock = 0
+    this.activePass = undefined
+    this.activeShot = undefined
+    this.heldOwnerId = undefined
+    this.heldSeconds = 0
+    this.targets.clear()
+    this.restartTeamId = undefined
+    this.decide()
+  }
+
+  score(teamId: string): number {
+    return computeScore(this.events, teamId)
   }
 }

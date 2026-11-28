@@ -3,8 +3,41 @@ import SoccerField from '../components/SoccerField'
 import TeamLineup from '../components/TeamLineup'
 import { FORMATIONS, TEAMS } from '../data/loadTeams'
 import { FixedStepLoop } from '../game/engine/FixedStepLoop'
-import { computePassStats } from '../game/engine/matchEvents'
+import { computePassStats, computeShotStats } from '../game/engine/matchEvents'
 import { Simulation } from '../game/engine/Simulation'
+
+interface MatchSummary {
+  scoreline: string
+  stats: string[]
+  goals: string[]
+}
+
+const PLAYER_NAMES = new Map(
+  TEAMS.flatMap((t) => t.players.map((p) => [p.id, p.lastName] as const)),
+)
+
+function formatClock(seconds: number): string {
+  const whole = Math.floor(seconds)
+  return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, '0')}`
+}
+
+function summarise(simulation: Simulation): MatchSummary {
+  const { events } = simulation
+  return {
+    scoreline: TEAMS.map((t) => `${t.shortName} ${simulation.score(t.id)}`).join(' - '),
+    stats: TEAMS.map((team) => {
+      const pass = computePassStats(events, team.id)
+      const shot = computeShotStats(events, team.id)
+      return `${team.shortName}: passes ${pass.completed}/${pass.attempts}, intercepted ${pass.intercepted}, shots ${shot.shots} (${shot.onTarget} on target, ${shot.saved} saved)`
+    }),
+    goals: events
+      .filter((e) => e.type === 'GOAL')
+      .map((e) => {
+        const team = TEAMS.find((t) => t.id === e.teamId)!
+        return `${PLAYER_NAMES.get(e.playerId) ?? 'Unknown'} (${team.shortName}) ${formatClock(e.timeSeconds)}`
+      }),
+  }
+}
 
 /** Match view: both lineups beside the pitch; the simulation runs on a fixed step. */
 export default function MatchScreen() {
@@ -12,18 +45,10 @@ export default function MatchScreen() {
   const simulationRef = useRef(new Simulation(TEAMS, 1))
   const pausedRef = useRef(false)
   const [paused, setPaused] = useState(false)
-  const [passSummary, setPassSummary] = useState('')
+  const [summary, setSummary] = useState<MatchSummary>({ scoreline: '', stats: [], goals: [] })
 
   useEffect(() => {
-    const id = setInterval(() => {
-      const { events } = simulationRef.current
-      setPassSummary(
-        TEAMS.map((team) => {
-          const s = computePassStats(events, team.id)
-          return `${team.shortName} ${s.completed}/${s.attempts} passes, ${s.intercepted} intercepted`
-        }).join('  |  '),
-      )
-    }, 500)
+    const id = setInterval(() => setSummary(summarise(simulationRef.current)), 250)
     return () => clearInterval(id)
   }, [])
   useEffect(() => {
@@ -86,7 +111,19 @@ export default function MatchScreen() {
             Reset
           </button>
         </div>
-        <p className="text-center text-xs text-slate-300">{passSummary}</p>
+        <div className="text-center text-slate-300">
+          <p className="text-2xl font-bold text-white" aria-label="Score">
+            {summary.scoreline}
+          </p>
+          {summary.stats.map((line) => (
+            <p key={line} className="text-xs">
+              {line}
+            </p>
+          ))}
+          {summary.goals.length > 0 && (
+            <p className="text-xs text-amber-300">Goals: {summary.goals.join('  ·  ')}</p>
+          )}
+        </div>
         <div className="min-h-0 flex-1">
           <SoccerField getSnapshot={getSnapshot} />
         </div>

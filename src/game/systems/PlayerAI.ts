@@ -93,7 +93,21 @@ export function decideTargets(
         ball.lastTouchTeamId === team.id && (ball.mode === 'CONTROLLED' || ball.mode === 'PASSING')
       const shape = shapeTarget(definition, sides[team.id], ball, attacking)
 
-      if (ball.mode === 'PASSING') {
+      if (ball.mode === 'SHOT' && definition.position === 'GK') {
+        // Keeper moves to where the shot will cross the line if it is on its goal.
+        const goalLineX = sides[team.id] === 'LEFT' ? 0 : FIELD_LENGTH
+        if (ball.targetX === goalLineX) {
+          state.action = 'INTERCEPT'
+          const { yMin, yMax } = PITCH.goalMouth
+          targets.set(state.playerId, {
+            x: goalLineX + (goalLineX === 0 ? 15 : -15),
+            y: Math.min(yMax, Math.max(yMin, ball.targetY ?? ball.y)),
+          })
+        } else {
+          state.action = 'POSITION'
+          targets.set(state.playerId, shape)
+        }
+      } else if (ball.mode === 'PASSING') {
         const passTarget = { x: ball.targetX ?? ball.x, y: ball.targetY ?? ball.y }
         if (state.playerId === ball.intendedReceiverId) {
           state.action = 'SUPPORT'
@@ -108,7 +122,10 @@ export function decideTargets(
       } else if (ball.mode === 'CONTROLLED' && ball.ownerPlayerId === state.playerId) {
         state.action = 'CONTROL'
         const hasBall = Math.hypot(state.x - ball.x, state.y - ball.y) <= SIM.ballPickupRadius
-        if (hasBall) {
+        if (hasBall && definition.position === 'GK') {
+          // A keeper holding the ball stays put until it distributes with a pass.
+          targets.set(state.playerId, { x: state.x, y: state.y })
+        } else if (hasBall) {
           // Dribble toward the opponent goal until a pass or shot exists.
           const attackX = sides[team.id] === 'LEFT' ? FIELD_LENGTH - 60 : 60
           targets.set(state.playerId, {

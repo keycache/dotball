@@ -52,6 +52,10 @@ export function stepBall(ball: BallState, players: readonly PlayerState[], dt: n
       ball.x += ball.vx * dt
       ball.y += ball.vy * dt
     }
+  } else if (ball.mode === 'SHOT') {
+    // Shots keep their speed and travel a straight 2D line; there is no ball height.
+    ball.x += ball.vx * dt
+    ball.y += ball.vy * dt
   } else {
     ball.x += ball.vx * dt
     ball.y += ball.vy * dt

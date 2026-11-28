@@ -76,3 +76,21 @@ export const PASSING = {
   /** Opponents this close to the passer are pressing, not blocking the lane. */
   laneIgnoreNearPasser: 35,
 } as const
+
+export const SHOOTING = {
+  /** Maximum distance from goal-mouth centre at which a player considers shooting. */
+  maxRange: 320,
+  /** Minimum shot score to shoot; it must also beat the best available pass. */
+  minScore: 0.45,
+  /** Chance per AI decision to take the shot once it is preferable. */
+  shootChancePerDecision: 0.5,
+  speed: 520,
+  shooterCooldownSeconds: 0.6,
+  /** The keeper attempts a save when the ball first comes this close. */
+  saveReach: 40,
+  /** Share of saves the keeper holds; the rest are parried back into play. */
+  saveHoldShare: 0.6,
+  parrySpeed: 140,
+  /** Play freezes (match time stopped) this long after a goal before the centre restart. */
+  goalPauseSeconds: 2,
+} as const

@@ -59,7 +59,9 @@ describe('passing in a simulated match', () => {
       expect(s.completed + s.intercepted + s.failed).toBeLessThanOrEqual(s.attempts)
       attempts += s.attempts
     }
-    const resolved = sim.events.filter((e) => e.type !== 'PASS_ATTEMPT').length
+    const resolved = sim.events.filter(
+      (e) => e.type.startsWith('PASS_') && e.type !== 'PASS_ATTEMPT',
+    ).length
     expect(attempts - resolved).toBeGreaterThanOrEqual(0)
     expect(attempts - resolved).toBeLessThanOrEqual(inFlight)
   })
