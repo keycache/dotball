@@ -23,6 +23,8 @@ export const SIM = {
   shapeShiftX: { GK: 0, DEF: 0.3, MID: 0.4, FWD: 0.45 },
   /** Fraction of the ball's lateral offset from the slot that a player drifts by. */
   shapeShiftY: { GK: 0.12, DEF: 0.2, MID: 0.3, FWD: 0.25 },
+  /** Extra forward shift of the team shape while the team has the ball (support runs). */
+  attackingShapeShiftX: 0.25,
   goalkeeperMaxDepth: 90,
   goalkeeperLateralRange: 60,
 
@@ -49,4 +51,28 @@ export const POSSESSION = {
   knockLooseShare: 0.3,
   knockLooseSpeed: 90,
   dribbleSpeedScale: 0.75,
+} as const
+
+export const PASSING = {
+  minDistance: 80,
+  maxDistance: 420,
+  /** Owner must hold the ball this long before deciding to pass (unless pressured). */
+  minHoldSeconds: 1.2,
+  /** Chance per AI decision to pass once the hold time has elapsed. */
+  passChancePerDecision: 0.35,
+  /** A pass that lands loose stays "in progress" this long so the receiver can still take it. */
+  looseGraceSeconds: 1,
+  minScore: -0.35,
+  speed: 300,
+  /** Inaccurate passes miss the intended spot by this many units (min..max). */
+  missDistance: [50, 140],
+  /** Passer cannot touch the ball again for this long. */
+  passerCooldownSeconds: 0.6,
+  failedReceiveCooldownSeconds: 0.25,
+  /** Opponents this close to the owner count as pressure. */
+  pressureRadius: 50,
+  /** Lane is considered risky when an opponent is within this of the pass line. */
+  laneRadius: 40,
+  /** Opponents this close to the passer are pressing, not blocking the lane. */
+  laneIgnoreNearPasser: 35,
 } as const

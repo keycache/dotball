@@ -3,6 +3,7 @@ import SoccerField from '../components/SoccerField'
 import TeamLineup from '../components/TeamLineup'
 import { FORMATIONS, TEAMS } from '../data/loadTeams'
 import { FixedStepLoop } from '../game/engine/FixedStepLoop'
+import { computePassStats } from '../game/engine/matchEvents'
 import { Simulation } from '../game/engine/Simulation'
 
 /** Match view: both lineups beside the pitch; the simulation runs on a fixed step. */
@@ -11,7 +12,20 @@ export default function MatchScreen() {
   const simulationRef = useRef(new Simulation(TEAMS, 1))
   const pausedRef = useRef(false)
   const [paused, setPaused] = useState(false)
+  const [passSummary, setPassSummary] = useState('')
 
+  useEffect(() => {
+    const id = setInterval(() => {
+      const { events } = simulationRef.current
+      setPassSummary(
+        TEAMS.map((team) => {
+          const s = computePassStats(events, team.id)
+          return `${team.shortName} ${s.completed}/${s.attempts} passes, ${s.intercepted} intercepted`
+        }).join('  |  '),
+      )
+    }, 500)
+    return () => clearInterval(id)
+  }, [])
   useEffect(() => {
     const loop = new FixedStepLoop()
     let last = performance.now()
@@ -72,6 +86,7 @@ export default function MatchScreen() {
             Reset
           </button>
         </div>
+        <p className="text-center text-xs text-slate-300">{passSummary}</p>
         <div className="min-h-0 flex-1">
           <SoccerField getSnapshot={getSnapshot} />
         </div>

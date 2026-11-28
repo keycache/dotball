@@ -1,6 +1,7 @@
 import { SIM } from '../config/constants'
 import { toPitchPosition, type PitchSide } from '../entities/Team'
 import { PITCH } from '../models/pitch'
+import { closestPointOnSegment } from './PassingSystem'
 import {
   FIELD_LENGTH,
   FIELD_WIDTH,
@@ -32,7 +33,12 @@ export function roleOf(position: PlayerPosition): Role {
 }
 
 /** Where a player wants to be given the ball: formation slot shifted toward the ball by role. */
-export function shapeTarget(definition: PlayerDefinition, side: PitchSide, ball: Point): Point {
+export function shapeTarget(
+  definition: PlayerDefinition,
+  side: PitchSide,
+  ball: Point,
+  attacking = false,
+): Point {
   const role = roleOf(definition.position)
   const slot = toPitchPosition(definition.formationSlot, side)
 
@@ -50,7 +56,8 @@ export function shapeTarget(definition: PlayerDefinition, side: PitchSide, ball:
     }
   }
 
-  const x = slot.x + (ball.x - FIELD_LENGTH / 2) * SIM.shapeShiftX[role]
+  const supportRun = attacking && role !== 'DEF' ? SIM.attackingShapeShiftX : 0
+  const x = slot.x + (ball.x - FIELD_LENGTH / 2) * (SIM.shapeShiftX[role] + supportRun)
   const y = slot.y + (ball.y - slot.y) * SIM.shapeShiftY[role]
   return {
     x: Math.min(FIELD_LENGTH - 20, Math.max(20, x)),
@@ -82,9 +89,23 @@ export function decideTargets(
 
     for (const state of players.filter((p) => p.teamId === team.id)) {
       const definition = definitions.get(state.playerId)!
-      const shape = shapeTarget(definition, sides[team.id], ball)
+      const attacking =
+        ball.lastTouchTeamId === team.id && (ball.mode === 'CONTROLLED' || ball.mode === 'PASSING')
+      const shape = shapeTarget(definition, sides[team.id], ball, attacking)
 
-      if (ball.mode === 'CONTROLLED' && ball.ownerPlayerId === state.playerId) {
+      if (ball.mode === 'PASSING') {
+        const passTarget = { x: ball.targetX ?? ball.x, y: ball.targetY ?? ball.y }
+        if (state.playerId === ball.intendedReceiverId) {
+          state.action = 'SUPPORT'
+          targets.set(state.playerId, passTarget)
+        } else if (team.id !== ball.lastTouchTeamId && state.playerId === chaserId) {
+          state.action = 'INTERCEPT'
+          targets.set(state.playerId, closestPointOnSegment(state, ball, passTarget))
+        } else {
+          state.action = 'POSITION'
+          targets.set(state.playerId, shape)
+        }
+      } else if (ball.mode === 'CONTROLLED' && ball.ownerPlayerId === state.playerId) {
         state.action = 'CONTROL'
         const hasBall = Math.hypot(state.x - ball.x, state.y - ball.y) <= SIM.ballPickupRadius
         if (hasBall) {

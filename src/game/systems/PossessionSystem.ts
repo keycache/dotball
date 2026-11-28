@@ -1,7 +1,7 @@
-import { POSSESSION, SIM } from '../config/constants'
+import { PASSING, POSSESSION, SIM } from '../config/constants'
 import type { Random } from '../engine/random'
 import type { BallState, PlayerDefinition, PlayerState } from '../models/types'
-import { controlChance, tackleChance } from './probabilities'
+import { controlChance, interceptChance, tackleChance } from './probabilities'
 
 export interface PossessionContext {
   ball: BallState
@@ -31,7 +31,33 @@ function giveBall(ctx: PossessionContext, player: PlayerState): void {
   ctx.ball.lastTouchTeamId = player.teamId
   ctx.ball.vx = 0
   ctx.ball.vy = 0
+  ctx.ball.intendedReceiverId = undefined
   ctx.lockSeconds = POSSESSION.possessionLockSeconds
+}
+
+/**
+ * Ball in flight: any player near it may touch it. Teammates of the passer receive it,
+ * opponents intercept it.
+ */
+function attemptReceiveOrIntercept(ctx: PossessionContext): void {
+  const { ball, players, definitions, random } = ctx
+  const ballSpeedRatio = Math.min(1, Math.hypot(ball.vx, ball.vy) / SIM.ballKickSpeed)
+  const candidates = players
+    .filter((p) => p.cooldownSeconds <= 0 && distanceToBall(p, ball) <= POSSESSION.controlRadius)
+    .sort((a, b) => distanceToBall(a, ball) - distanceToBall(b, ball))
+
+  for (const candidate of candidates) {
+    const rating = definitions.get(candidate.playerId)!.rating
+    const isTeammate = candidate.teamId === ball.lastTouchTeamId
+    const chance = isTeammate
+      ? controlChance(rating, ballSpeedRatio * 0.5, pressureOn(candidate, players))
+      : interceptChance(rating, ballSpeedRatio)
+    if (random() < chance) {
+      giveBall(ctx, candidate)
+      return
+    }
+    candidate.cooldownSeconds = PASSING.failedReceiveCooldownSeconds
+  }
 }
 
 /** Loose ball: nearby players attempt control, the best-placed successful attempt wins it. */
@@ -96,5 +122,6 @@ export function stepPossession(ctx: PossessionContext, dt: number): void {
   if (ctx.lockSeconds > 0) return
 
   if (ctx.ball.mode === 'LOOSE') attemptControl(ctx)
+  else if (ctx.ball.mode === 'PASSING') attemptReceiveOrIntercept(ctx)
   else if (ctx.ball.mode === 'CONTROLLED') attemptTackle(ctx)
 }

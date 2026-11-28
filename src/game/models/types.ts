@@ -81,6 +81,8 @@ export interface BallState {
   lastTouchTeamId?: string
   targetX?: number
   targetY?: number
+  /** Intended receiver while the ball is in PASSING mode. */
+  intendedReceiverId?: string
 }
 
 export type MatchPhase = 'PRE_MATCH' | 'FIRST_HALF' | 'HALF_TIME' | 'SECOND_HALF' | 'FULL_TIME'

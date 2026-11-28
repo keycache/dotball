@@ -15,3 +15,13 @@ export function tackleChance(
 ): number {
   return clamp(0.3 + (tacklerRating - carrierRating) * 0.008 + pressure * 0.04, 0.08, 0.7)
 }
+
+/** Chance that a pass is delivered accurately to the intended spot. */
+export function passAccuracy(rating: number, distance: number, pressure: number): number {
+  return clamp(0.9 + (rating - 70) * 0.004 - (distance / 1000) * 0.5 - pressure * 0.08, 0.35, 0.97)
+}
+
+/** Chance that a nearby player cuts out a ball in flight. */
+export function interceptChance(rating: number, ballSpeedRatio: number): number {
+  return clamp(0.4 + (rating - 70) * 0.008 - ballSpeedRatio * 0.2, 0.1, 0.8)
+}

@@ -31,7 +31,7 @@ describe('possession', () => {
     sim.ball.y = target.y
     sim.ball.vx = 0
     sim.ball.vy = 0
-    runSteps(sim, 2)
+    runSteps(sim, 0.5)
     expect(sim.ball.mode).toBe('CONTROLLED')
   })
 

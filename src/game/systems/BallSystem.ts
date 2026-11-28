@@ -19,6 +19,7 @@ function awardToNearest(ball: BallState, players: readonly PlayerState[]): void 
   ball.vy = 0
   ball.mode = 'CONTROLLED'
   ball.ownerPlayerId = taker.playerId
+  ball.intendedReceiverId = undefined
   ball.lastTouchPlayerId = taker.playerId
   ball.lastTouchTeamId = taker.teamId
 }
@@ -35,14 +36,32 @@ export function stepBall(ball: BallState, players: readonly PlayerState[], dt: n
   }
   if (ball.mode === 'GOAL') return
 
-  ball.x += ball.vx * dt
-  ball.y += ball.vy * dt
-  const damping = Math.exp(-SIM.ballFriction * dt)
-  ball.vx *= damping
-  ball.vy *= damping
-  if (Math.hypot(ball.vx, ball.vy) < SIM.ballStopSpeed) {
-    ball.vx = 0
-    ball.vy = 0
+  if (ball.mode === 'PASSING') {
+    const tx = ball.targetX ?? ball.x
+    const ty = ball.targetY ?? ball.y
+    const stepDistance = Math.hypot(ball.vx, ball.vy) * dt
+    if (Math.hypot(tx - ball.x, ty - ball.y) <= stepDistance) {
+      // The pass has covered its distance and rolls on as a loose ball.
+      ball.x = tx
+      ball.y = ty
+      ball.vx *= 0.3
+      ball.vy *= 0.3
+      ball.mode = 'LOOSE'
+      ball.intendedReceiverId = undefined
+    } else {
+      ball.x += ball.vx * dt
+      ball.y += ball.vy * dt
+    }
+  } else {
+    ball.x += ball.vx * dt
+    ball.y += ball.vy * dt
+    const damping = Math.exp(-SIM.ballFriction * dt)
+    ball.vx *= damping
+    ball.vy *= damping
+    if (Math.hypot(ball.vx, ball.vy) < SIM.ballStopSpeed) {
+      ball.vx = 0
+      ball.vy = 0
+    }
   }
 
   const { x, y, width, height } = PITCH.boundary
