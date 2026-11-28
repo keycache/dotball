@@ -9,8 +9,10 @@ export const SIM = {
 
   playerMaxSpeed: 80,
   goalkeeperMaxSpeed: 60,
-  /** Rating 1..100 scales top speed between 1 - ratingSpeedSpread and 1 + ratingSpeedSpread. */
-  ratingSpeedSpread: 0.1,
+  /** Pace 1..100 scales top speed between 1 - paceSpeedSpread and 1 + paceSpeedSpread. */
+  paceSpeedSpread: 0.12,
+  /** Shot power 1..100 scales pass and shot speed by up to this fraction either way. */
+  powerSpeedSpread: 0.15,
   playerAcceleration: 220,
   /** Radians per second. */
   playerTurnRate: 8,

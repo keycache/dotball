@@ -47,6 +47,12 @@ export interface PlayerAttributes {
   transitionToAttack: number
   transitionToDefense: number
   ballControl: number
+  /** Ball placement: aim of passes, shots and penalties. */
+  accuracy: number
+  /** Running speed: top speed and ball chase. */
+  pace: number
+  /** Speed of passes, shots and penalties. */
+  shotPower: number
 }
 
 export const ATTRIBUTE_KEYS = [
@@ -55,41 +61,56 @@ export const ATTRIBUTE_KEYS = [
   'transitionToAttack',
   'transitionToDefense',
   'ballControl',
+  'accuracy',
+  'pace',
+  'shotPower',
 ] as const satisfies readonly (keyof PlayerAttributes)[]
 
 /** How much each attribute counts towards a player's overall rating, by position group. */
 const OVERALL_WEIGHTS: Record<PositionGroup, PlayerAttributes> = {
   GK: {
     attack: 0,
-    defend: 0.6,
+    defend: 0.55,
     transitionToAttack: 0,
-    transitionToDefense: 0.25,
-    ballControl: 0.15,
+    transitionToDefense: 0.2,
+    ballControl: 0.1,
+    accuracy: 0.1,
+    pace: 0.05,
+    shotPower: 0,
   },
   DEF: {
-    attack: 0.1,
-    defend: 0.4,
-    transitionToAttack: 0.15,
-    transitionToDefense: 0.2,
-    ballControl: 0.15,
+    attack: 0.08,
+    defend: 0.35,
+    transitionToAttack: 0.12,
+    transitionToDefense: 0.17,
+    ballControl: 0.12,
+    accuracy: 0.05,
+    pace: 0.08,
+    shotPower: 0.03,
   },
   MID: {
-    attack: 0.2,
-    defend: 0.2,
-    transitionToAttack: 0.2,
-    transitionToDefense: 0.2,
-    ballControl: 0.2,
+    attack: 0.15,
+    defend: 0.15,
+    transitionToAttack: 0.15,
+    transitionToDefense: 0.15,
+    ballControl: 0.15,
+    accuracy: 0.1,
+    pace: 0.08,
+    shotPower: 0.07,
   },
   FWD: {
-    attack: 0.4,
-    defend: 0.1,
-    transitionToAttack: 0.25,
-    transitionToDefense: 0.05,
-    ballControl: 0.2,
+    attack: 0.33,
+    defend: 0.08,
+    transitionToAttack: 0.2,
+    transitionToDefense: 0.04,
+    ballControl: 0.15,
+    accuracy: 0.06,
+    pace: 0.1,
+    shotPower: 0.04,
   },
 }
 
-/** Position-weighted mean of the five attributes, rounded to an integer. */
+/** Position-weighted mean of the attributes, rounded to an integer. */
 export function overallRating(position: PlayerPosition, attributes: PlayerAttributes): number {
   const weights = OVERALL_WEIGHTS[POSITION_GROUP[position]]
   return Math.round(ATTRIBUTE_KEYS.reduce((sum, key) => sum + attributes[key] * weights[key], 0))
@@ -98,6 +119,11 @@ export function overallRating(position: PlayerPosition, attributes: PlayerAttrib
 /** How good a player is on the ball: drives passing, shooting and holding off tackles. */
 export function possessionQuality(attributes: PlayerAttributes): number {
   return (attributes.attack + attributes.ballControl) / 2
+}
+
+/** How well a player places a pass or shot: on-the-ball skill blended with accuracy. */
+export function placementQuality(attributes: PlayerAttributes): number {
+  return (possessionQuality(attributes) + attributes.accuracy) / 2
 }
 
 export type PlayerAction =

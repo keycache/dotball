@@ -25,8 +25,11 @@ describe('team data', () => {
   })
 
   it('offers eight teams, each with an 18..23 player squad that can fill every formation', () => {
-    expect(ALL_TEAMS).toHaveLength(8)
-    expect(new Set(ALL_TEAMS.map((t) => t.id)).size).toBe(8)
+    expect(ALL_TEAMS).toHaveLength(16)
+    expect(new Set(ALL_TEAMS.map((t) => t.id)).size).toBe(16)
+    expect(new Set(ALL_TEAMS.flatMap((t) => t.squad.map((p) => p.id))).size).toBe(
+      ALL_TEAMS.reduce((sum, t) => sum + t.squad.length, 0),
+    )
     for (const team of ALL_TEAMS) {
       expect(team.squad.length).toBeGreaterThanOrEqual(18)
       expect(team.squad.length).toBeLessThanOrEqual(23)
@@ -36,7 +39,7 @@ describe('team data', () => {
     }
   })
 
-  it('gives every player five in-range attributes and an overall rating derived from them', () => {
+  it('gives every player eight in-range attributes and an overall rating derived from them', () => {
     for (const team of ALL_TEAMS) {
       for (const player of team.squad) {
         for (const key of ATTRIBUTE_KEYS) {
@@ -55,6 +58,9 @@ describe('team data', () => {
       transitionToAttack: 60,
       transitionToDefense: 60,
       ballControl: 60,
+      accuracy: 60,
+      pace: 60,
+      shotPower: 60,
     }
     expect(overallRating('ST', attributes)).toBeGreaterThan(overallRating('CB', attributes))
   })

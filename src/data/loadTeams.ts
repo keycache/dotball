@@ -6,6 +6,14 @@ import germanyData from './teams/germany.json'
 import netherlandsData from './teams/netherlands.json'
 import portugalData from './teams/portugal.json'
 import spainData from './teams/spain.json'
+import belgiumData from './teams/belgium.json'
+import croatiaData from './teams/croatia.json'
+import italyData from './teams/italy.json'
+import japanData from './teams/japan.json'
+import mexicoData from './teams/mexico.json'
+import moroccoData from './teams/morocco.json'
+import uruguayData from './teams/uruguay.json'
+import usaData from './teams/usa.json'
 import formation433Data from './formations/4-3-3.json'
 import formation4231Data from './formations/4-2-3-1.json'
 import type { FormationDefinition, FormationSlot } from '../game/models/formation'
@@ -190,6 +198,14 @@ export const ALL_TEAMS: TeamDefinition[] = [
   germanyData,
   netherlandsData,
   portugalData,
+  italyData,
+  belgiumData,
+  croatiaData,
+  uruguayData,
+  mexicoData,
+  japanData,
+  moroccoData,
+  usaData,
 ].map((data) => buildTeam(data, FORMATIONS))
 
 /** Argentina first, Spain second: Argentina takes the first-half kickoff. */

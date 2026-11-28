@@ -49,7 +49,7 @@ describe('screen flow', () => {
     fireEvent.click(screen.getByRole('link', { name: /let.s play/i }))
     expect(
       within(screen.getByRole('group', { name: 'Team 1' })).getAllByRole('button'),
-    ).toHaveLength(8)
+    ).toHaveLength(16)
     fireEvent.click(within(screen.getByRole('group', { name: 'Team 1' })).getByText('Brazil'))
     fireEvent.click(within(screen.getByRole('group', { name: 'Team 2' })).getByText('France'))
     fireEvent.click(screen.getByRole('button', { name: 'Next: Line Ups' }))

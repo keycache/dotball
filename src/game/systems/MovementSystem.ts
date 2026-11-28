@@ -4,8 +4,8 @@ import type { PlayerDefinition, PlayerState, Point } from '../models/types'
 
 export function maxSpeedFor(player: PlayerDefinition): number {
   const base = player.position === 'GK' ? SIM.goalkeeperMaxSpeed : SIM.playerMaxSpeed
-  const ratingFactor = 1 + SIM.ratingSpeedSpread * ((player.rating - 50) / 50)
-  return base * ratingFactor
+  const paceFactor = 1 + SIM.paceSpeedSpread * ((player.attributes.pace - 50) / 50)
+  return base * paceFactor
 }
 
 function turnToward(current: number, desired: number, maxDelta: number): number {

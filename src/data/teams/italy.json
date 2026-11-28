@@ -1,0 +1,343 @@
+{
+  "id": "ita",
+  "country": "Italy",
+  "shortName": "ITA",
+  "primaryColor": "#1d4ed8",
+  "secondaryColor": "#f8fafc",
+  "goalkeeperColor": "#22c55e",
+  "formationId": "4-3-3",
+  "notes": "Attributes are approximate gameplay values for this toy simulation. They are not official FIFA/EA ratings or live statistics.",
+  "players": [
+    {
+      "id": "ita-donnarumma-g",
+      "firstName": "Gianluigi",
+      "lastName": "Donnarumma",
+      "position": "GK",
+      "slot": "GK",
+      "attributes": {
+        "attack": 28,
+        "defend": 88,
+        "transitionToAttack": 46,
+        "transitionToDefense": 82,
+        "ballControl": 70,
+        "accuracy": 70,
+        "pace": 58,
+        "shotPower": 72
+      }
+    },
+    {
+      "id": "ita-dimarco-f",
+      "firstName": "Federico",
+      "lastName": "Dimarco",
+      "position": "LB",
+      "slot": "LB",
+      "attributes": {
+        "attack": 76,
+        "defend": 74,
+        "transitionToAttack": 82,
+        "transitionToDefense": 74,
+        "ballControl": 80,
+        "accuracy": 86,
+        "pace": 80,
+        "shotPower": 84
+      }
+    },
+    {
+      "id": "ita-bastoni-a",
+      "firstName": "Alessandro",
+      "lastName": "Bastoni",
+      "position": "CB",
+      "slot": "LCB",
+      "attributes": {
+        "attack": 56,
+        "defend": 84,
+        "transitionToAttack": 70,
+        "transitionToDefense": 82,
+        "ballControl": 86,
+        "accuracy": 82,
+        "pace": 70,
+        "shotPower": 70
+      }
+    },
+    {
+      "id": "ita-calafiori-r",
+      "firstName": "Riccardo",
+      "lastName": "Calafiori",
+      "position": "CB",
+      "slot": "RCB",
+      "attributes": {
+        "attack": 58,
+        "defend": 82,
+        "transitionToAttack": 72,
+        "transitionToDefense": 80,
+        "ballControl": 80,
+        "accuracy": 76,
+        "pace": 76,
+        "shotPower": 70
+      }
+    },
+    {
+      "id": "ita-di-lorenzo-g",
+      "firstName": "Giovanni",
+      "lastName": "Di Lorenzo",
+      "position": "RB",
+      "slot": "RB",
+      "attributes": {
+        "attack": 68,
+        "defend": 80,
+        "transitionToAttack": 76,
+        "transitionToDefense": 80,
+        "ballControl": 76,
+        "accuracy": 74,
+        "pace": 78,
+        "shotPower": 66
+      }
+    },
+    {
+      "id": "ita-barella-n",
+      "firstName": "Nicolò",
+      "lastName": "Barella",
+      "position": "CM",
+      "slot": "LCM",
+      "attributes": {
+        "attack": 80,
+        "defend": 78,
+        "transitionToAttack": 86,
+        "transitionToDefense": 82,
+        "ballControl": 84,
+        "accuracy": 80,
+        "pace": 78,
+        "shotPower": 76
+      }
+    },
+    {
+      "id": "ita-jorginho-j",
+      "firstName": "Jorginho",
+      "lastName": "Frello",
+      "position": "DM",
+      "slot": "DM",
+      "attributes": {
+        "attack": 72,
+        "defend": 76,
+        "transitionToAttack": 70,
+        "transitionToDefense": 72,
+        "ballControl": 90,
+        "accuracy": 90,
+        "pace": 52,
+        "shotPower": 68
+      }
+    },
+    {
+      "id": "ita-frattesi-d",
+      "firstName": "Davide",
+      "lastName": "Frattesi",
+      "position": "CM",
+      "slot": "RCM",
+      "attributes": {
+        "attack": 78,
+        "defend": 74,
+        "transitionToAttack": 82,
+        "transitionToDefense": 76,
+        "ballControl": 78,
+        "accuracy": 76,
+        "pace": 76,
+        "shotPower": 78
+      }
+    },
+    {
+      "id": "ita-chiesa-f",
+      "firstName": "Federico",
+      "lastName": "Chiesa",
+      "position": "LW",
+      "slot": "LW",
+      "attributes": {
+        "attack": 84,
+        "defend": 56,
+        "transitionToAttack": 88,
+        "transitionToDefense": 60,
+        "ballControl": 82,
+        "accuracy": 78,
+        "pace": 88,
+        "shotPower": 80
+      }
+    },
+    {
+      "id": "ita-retegui-m",
+      "firstName": "Mateo",
+      "lastName": "Retegui",
+      "position": "ST",
+      "slot": "ST",
+      "attributes": {
+        "attack": 84,
+        "defend": 56,
+        "transitionToAttack": 72,
+        "transitionToDefense": 58,
+        "ballControl": 70,
+        "accuracy": 76,
+        "pace": 72,
+        "shotPower": 84
+      }
+    },
+    {
+      "id": "ita-raspadori-g",
+      "firstName": "Giacomo",
+      "lastName": "Raspadori",
+      "position": "RW",
+      "slot": "RW",
+      "attributes": {
+        "attack": 80,
+        "defend": 58,
+        "transitionToAttack": 80,
+        "transitionToDefense": 60,
+        "ballControl": 84,
+        "accuracy": 82,
+        "pace": 76,
+        "shotPower": 72
+      }
+    },
+    {
+      "id": "ita-vicario-g",
+      "firstName": "Guglielmo",
+      "lastName": "Vicario",
+      "position": "GK",
+      "attributes": {
+        "attack": 28,
+        "defend": 80,
+        "transitionToAttack": 44,
+        "transitionToDefense": 76,
+        "ballControl": 64,
+        "accuracy": 66,
+        "pace": 54,
+        "shotPower": 66
+      }
+    },
+    {
+      "id": "ita-buongiorno-a",
+      "firstName": "Alessandro",
+      "lastName": "Buongiorno",
+      "position": "CB",
+      "attributes": {
+        "attack": 50,
+        "defend": 80,
+        "transitionToAttack": 64,
+        "transitionToDefense": 78,
+        "ballControl": 70,
+        "accuracy": 66,
+        "pace": 72,
+        "shotPower": 70
+      }
+    },
+    {
+      "id": "ita-spinazzola-l",
+      "firstName": "Leonardo",
+      "lastName": "Spinazzola",
+      "position": "LB",
+      "attributes": {
+        "attack": 66,
+        "defend": 74,
+        "transitionToAttack": 76,
+        "transitionToDefense": 74,
+        "ballControl": 76,
+        "accuracy": 76,
+        "pace": 78,
+        "shotPower": 68
+      }
+    },
+    {
+      "id": "ita-darmian-m",
+      "firstName": "Matteo",
+      "lastName": "Darmian",
+      "position": "RB",
+      "attributes": {
+        "attack": 60,
+        "defend": 76,
+        "transitionToAttack": 66,
+        "transitionToDefense": 74,
+        "ballControl": 70,
+        "accuracy": 70,
+        "pace": 66,
+        "shotPower": 66
+      }
+    },
+    {
+      "id": "ita-pellegrini-l",
+      "firstName": "Lorenzo",
+      "lastName": "Pellegrini",
+      "position": "CM",
+      "attributes": {
+        "attack": 78,
+        "defend": 68,
+        "transitionToAttack": 76,
+        "transitionToDefense": 68,
+        "ballControl": 86,
+        "accuracy": 84,
+        "pace": 66,
+        "shotPower": 78
+      }
+    },
+    {
+      "id": "ita-tonali-s",
+      "firstName": "Sandro",
+      "lastName": "Tonali",
+      "position": "DM",
+      "attributes": {
+        "attack": 74,
+        "defend": 80,
+        "transitionToAttack": 78,
+        "transitionToDefense": 80,
+        "ballControl": 80,
+        "accuracy": 76,
+        "pace": 72,
+        "shotPower": 78
+      }
+    },
+    {
+      "id": "ita-cristante-b",
+      "firstName": "Bryan",
+      "lastName": "Cristante",
+      "position": "CM",
+      "attributes": {
+        "attack": 72,
+        "defend": 76,
+        "transitionToAttack": 72,
+        "transitionToDefense": 76,
+        "ballControl": 74,
+        "accuracy": 72,
+        "pace": 64,
+        "shotPower": 76
+      }
+    },
+    {
+      "id": "ita-zaccagni-m",
+      "firstName": "Mattia",
+      "lastName": "Zaccagni",
+      "position": "LW",
+      "attributes": {
+        "attack": 78,
+        "defend": 56,
+        "transitionToAttack": 80,
+        "transitionToDefense": 58,
+        "ballControl": 76,
+        "accuracy": 76,
+        "pace": 76,
+        "shotPower": 72
+      }
+    },
+    {
+      "id": "ita-kean-m",
+      "firstName": "Moise",
+      "lastName": "Kean",
+      "position": "ST",
+      "attributes": {
+        "attack": 80,
+        "defend": 54,
+        "transitionToAttack": 78,
+        "transitionToDefense": 56,
+        "ballControl": 70,
+        "accuracy": 72,
+        "pace": 84,
+        "shotPower": 78
+      }
+    }
+  ]
+}

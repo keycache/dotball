@@ -48,7 +48,7 @@ describe('attribute-driven mechanics', () => {
   it('keeps even pairings at a few goals per short match', () => {
     let goals = 0
     for (let seed = 1; seed <= 30; seed++) {
-      const [a, b] = playMatch(ALL_TEAMS[seed % 8], ALL_TEAMS[(seed + 3) % 8], seed)
+      const [a, b] = playMatch(ALL_TEAMS[seed % 16], ALL_TEAMS[(seed + 5) % 16], seed)
       goals += a + b
     }
     const perMatch = goals / 30

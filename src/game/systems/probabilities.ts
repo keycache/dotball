@@ -1,5 +1,12 @@
+import { SIM } from '../config/constants'
+
 export function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value))
+}
+
+/** Multiplier on pass and shot speed: 1 at power 70, faster for harder strikers. */
+export function powerSpeedFactor(power: number): number {
+  return 1 + SIM.powerSpeedSpread * ((power - 70) / 30)
 }
 
 /** Chance that a player brings a nearby loose ball under control. */

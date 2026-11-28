@@ -1,0 +1,343 @@
+{
+  "id": "cro",
+  "country": "Croatia",
+  "shortName": "CRO",
+  "primaryColor": "#e11d48",
+  "secondaryColor": "#f8fafc",
+  "goalkeeperColor": "#a3e635",
+  "formationId": "4-3-3",
+  "notes": "Attributes are approximate gameplay values for this toy simulation. They are not official FIFA/EA ratings or live statistics.",
+  "players": [
+    {
+      "id": "cro-livakovic-d",
+      "firstName": "Dominik",
+      "lastName": "Livaković",
+      "position": "GK",
+      "slot": "GK",
+      "attributes": {
+        "attack": 28,
+        "defend": 84,
+        "transitionToAttack": 46,
+        "transitionToDefense": 80,
+        "ballControl": 66,
+        "accuracy": 68,
+        "pace": 56,
+        "shotPower": 68
+      }
+    },
+    {
+      "id": "cro-gvardiol-j",
+      "firstName": "Joško",
+      "lastName": "Gvardiol",
+      "position": "LB",
+      "slot": "LB",
+      "attributes": {
+        "attack": 66,
+        "defend": 84,
+        "transitionToAttack": 76,
+        "transitionToDefense": 84,
+        "ballControl": 78,
+        "accuracy": 76,
+        "pace": 78,
+        "shotPower": 74
+      }
+    },
+    {
+      "id": "cro-sutalo-jo",
+      "firstName": "Josip",
+      "lastName": "Šutalo",
+      "position": "CB",
+      "slot": "LCB",
+      "attributes": {
+        "attack": 50,
+        "defend": 80,
+        "transitionToAttack": 64,
+        "transitionToDefense": 78,
+        "ballControl": 68,
+        "accuracy": 66,
+        "pace": 72,
+        "shotPower": 68
+      }
+    },
+    {
+      "id": "cro-erlic-m",
+      "firstName": "Martin",
+      "lastName": "Erlić",
+      "position": "CB",
+      "slot": "RCB",
+      "attributes": {
+        "attack": 50,
+        "defend": 78,
+        "transitionToAttack": 62,
+        "transitionToDefense": 76,
+        "ballControl": 68,
+        "accuracy": 66,
+        "pace": 68,
+        "shotPower": 66
+      }
+    },
+    {
+      "id": "cro-stanisic-j",
+      "firstName": "Josip",
+      "lastName": "Stanišić",
+      "position": "RB",
+      "slot": "RB",
+      "attributes": {
+        "attack": 66,
+        "defend": 78,
+        "transitionToAttack": 76,
+        "transitionToDefense": 78,
+        "ballControl": 76,
+        "accuracy": 74,
+        "pace": 78,
+        "shotPower": 68
+      }
+    },
+    {
+      "id": "cro-modric-l",
+      "firstName": "Luka",
+      "lastName": "Modrić",
+      "position": "CM",
+      "slot": "LCM",
+      "attributes": {
+        "attack": 86,
+        "defend": 72,
+        "transitionToAttack": 80,
+        "transitionToDefense": 72,
+        "ballControl": 94,
+        "accuracy": 94,
+        "pace": 58,
+        "shotPower": 78
+      }
+    },
+    {
+      "id": "cro-brozovic-m",
+      "firstName": "Marcelo",
+      "lastName": "Brozović",
+      "position": "DM",
+      "slot": "DM",
+      "attributes": {
+        "attack": 74,
+        "defend": 82,
+        "transitionToAttack": 74,
+        "transitionToDefense": 82,
+        "ballControl": 84,
+        "accuracy": 84,
+        "pace": 62,
+        "shotPower": 78
+      }
+    },
+    {
+      "id": "cro-kovacic-m",
+      "firstName": "Mateo",
+      "lastName": "Kovačić",
+      "position": "CM",
+      "slot": "RCM",
+      "attributes": {
+        "attack": 80,
+        "defend": 76,
+        "transitionToAttack": 82,
+        "transitionToDefense": 76,
+        "ballControl": 90,
+        "accuracy": 84,
+        "pace": 72,
+        "shotPower": 72
+      }
+    },
+    {
+      "id": "cro-perisic-i",
+      "firstName": "Ivan",
+      "lastName": "Perišić",
+      "position": "LW",
+      "slot": "LW",
+      "attributes": {
+        "attack": 80,
+        "defend": 64,
+        "transitionToAttack": 82,
+        "transitionToDefense": 68,
+        "ballControl": 78,
+        "accuracy": 78,
+        "pace": 76,
+        "shotPower": 82
+      }
+    },
+    {
+      "id": "cro-budimir-a",
+      "firstName": "Ante",
+      "lastName": "Budimir",
+      "position": "ST",
+      "slot": "ST",
+      "attributes": {
+        "attack": 80,
+        "defend": 54,
+        "transitionToAttack": 68,
+        "transitionToDefense": 56,
+        "ballControl": 68,
+        "accuracy": 74,
+        "pace": 66,
+        "shotPower": 82
+      }
+    },
+    {
+      "id": "cro-ivanusec-l",
+      "firstName": "Luka",
+      "lastName": "Ivanušec",
+      "position": "RW",
+      "slot": "RW",
+      "attributes": {
+        "attack": 78,
+        "defend": 58,
+        "transitionToAttack": 80,
+        "transitionToDefense": 60,
+        "ballControl": 78,
+        "accuracy": 76,
+        "pace": 76,
+        "shotPower": 74
+      }
+    },
+    {
+      "id": "cro-ivusic-i",
+      "firstName": "Ivica",
+      "lastName": "Ivušić",
+      "position": "GK",
+      "attributes": {
+        "attack": 28,
+        "defend": 78,
+        "transitionToAttack": 44,
+        "transitionToDefense": 74,
+        "ballControl": 62,
+        "accuracy": 64,
+        "pace": 54,
+        "shotPower": 66
+      }
+    },
+    {
+      "id": "cro-pongracic-m",
+      "firstName": "Marin",
+      "lastName": "Pongračić",
+      "position": "CB",
+      "attributes": {
+        "attack": 50,
+        "defend": 78,
+        "transitionToAttack": 62,
+        "transitionToDefense": 76,
+        "ballControl": 68,
+        "accuracy": 66,
+        "pace": 68,
+        "shotPower": 68
+      }
+    },
+    {
+      "id": "cro-juranovic-j",
+      "firstName": "Josip",
+      "lastName": "Juranović",
+      "position": "RB",
+      "attributes": {
+        "attack": 64,
+        "defend": 72,
+        "transitionToAttack": 76,
+        "transitionToDefense": 72,
+        "ballControl": 70,
+        "accuracy": 70,
+        "pace": 78,
+        "shotPower": 68
+      }
+    },
+    {
+      "id": "cro-sosa-b",
+      "firstName": "Borna",
+      "lastName": "Sosa",
+      "position": "LB",
+      "attributes": {
+        "attack": 66,
+        "defend": 72,
+        "transitionToAttack": 76,
+        "transitionToDefense": 72,
+        "ballControl": 72,
+        "accuracy": 78,
+        "pace": 78,
+        "shotPower": 72
+      }
+    },
+    {
+      "id": "cro-majer-l",
+      "firstName": "Lovro",
+      "lastName": "Majer",
+      "position": "CM",
+      "attributes": {
+        "attack": 78,
+        "defend": 66,
+        "transitionToAttack": 78,
+        "transitionToDefense": 66,
+        "ballControl": 80,
+        "accuracy": 78,
+        "pace": 72,
+        "shotPower": 74
+      }
+    },
+    {
+      "id": "cro-sucic-l",
+      "firstName": "Luka",
+      "lastName": "Sučić",
+      "position": "CM",
+      "attributes": {
+        "attack": 74,
+        "defend": 70,
+        "transitionToAttack": 76,
+        "transitionToDefense": 72,
+        "ballControl": 78,
+        "accuracy": 76,
+        "pace": 72,
+        "shotPower": 70
+      }
+    },
+    {
+      "id": "cro-pasalic-m",
+      "firstName": "Mario",
+      "lastName": "Pašalić",
+      "position": "CM",
+      "attributes": {
+        "attack": 76,
+        "defend": 72,
+        "transitionToAttack": 76,
+        "transitionToDefense": 74,
+        "ballControl": 76,
+        "accuracy": 74,
+        "pace": 70,
+        "shotPower": 76
+      }
+    },
+    {
+      "id": "cro-kramaric-a",
+      "firstName": "Andrej",
+      "lastName": "Kramarić",
+      "position": "ST",
+      "attributes": {
+        "attack": 82,
+        "defend": 56,
+        "transitionToAttack": 76,
+        "transitionToDefense": 58,
+        "ballControl": 80,
+        "accuracy": 84,
+        "pace": 74,
+        "shotPower": 78
+      }
+    },
+    {
+      "id": "cro-vlasic-n",
+      "firstName": "Nikola",
+      "lastName": "Vlašić",
+      "position": "RW",
+      "attributes": {
+        "attack": 78,
+        "defend": 58,
+        "transitionToAttack": 78,
+        "transitionToDefense": 60,
+        "ballControl": 78,
+        "accuracy": 78,
+        "pace": 76,
+        "shotPower": 74
+      }
+    }
+  ]
+}

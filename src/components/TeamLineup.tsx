@@ -44,7 +44,7 @@ export default function TeamLineup({
             {showAttributes && (
               <span
                 className="hidden text-xs tabular-nums text-slate-400 sm:inline"
-                title="Attack / Defend / Transition to attack / Transition to defense / Ball control"
+                title="Attack / Defend / Transition to attack / Transition to defense / Ball control / Accuracy / Pace / Shot power"
               >
                 {ATTRIBUTE_KEYS.map((key) => player.attributes[key]).join(' · ')}
               </span>

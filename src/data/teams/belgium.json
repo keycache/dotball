@@ -1,0 +1,343 @@
+{
+  "id": "bel",
+  "country": "Belgium",
+  "shortName": "BEL",
+  "primaryColor": "#dc2626",
+  "secondaryColor": "#facc15",
+  "goalkeeperColor": "#22d3ee",
+  "formationId": "4-2-3-1",
+  "notes": "Attributes are approximate gameplay values for this toy simulation. They are not official FIFA/EA ratings or live statistics.",
+  "players": [
+    {
+      "id": "bel-courtois-t",
+      "firstName": "Thibaut",
+      "lastName": "Courtois",
+      "position": "GK",
+      "slot": "GK",
+      "attributes": {
+        "attack": 28,
+        "defend": 90,
+        "transitionToAttack": 46,
+        "transitionToDefense": 84,
+        "ballControl": 70,
+        "accuracy": 74,
+        "pace": 56,
+        "shotPower": 68
+      }
+    },
+    {
+      "id": "bel-theate-a",
+      "firstName": "Arthur",
+      "lastName": "Theate",
+      "position": "LB",
+      "slot": "LB",
+      "attributes": {
+        "attack": 64,
+        "defend": 78,
+        "transitionToAttack": 74,
+        "transitionToDefense": 78,
+        "ballControl": 74,
+        "accuracy": 72,
+        "pace": 78,
+        "shotPower": 68
+      }
+    },
+    {
+      "id": "bel-faes-w",
+      "firstName": "Wout",
+      "lastName": "Faes",
+      "position": "CB",
+      "slot": "LCB",
+      "attributes": {
+        "attack": 50,
+        "defend": 80,
+        "transitionToAttack": 62,
+        "transitionToDefense": 78,
+        "ballControl": 70,
+        "accuracy": 66,
+        "pace": 66,
+        "shotPower": 70
+      }
+    },
+    {
+      "id": "bel-debast-z",
+      "firstName": "Zeno",
+      "lastName": "Debast",
+      "position": "CB",
+      "slot": "RCB",
+      "attributes": {
+        "attack": 50,
+        "defend": 80,
+        "transitionToAttack": 66,
+        "transitionToDefense": 80,
+        "ballControl": 74,
+        "accuracy": 72,
+        "pace": 72,
+        "shotPower": 66
+      }
+    },
+    {
+      "id": "bel-castagne-t",
+      "firstName": "Timothy",
+      "lastName": "Castagne",
+      "position": "RB",
+      "slot": "RB",
+      "attributes": {
+        "attack": 66,
+        "defend": 78,
+        "transitionToAttack": 76,
+        "transitionToDefense": 78,
+        "ballControl": 72,
+        "accuracy": 72,
+        "pace": 78,
+        "shotPower": 70
+      }
+    },
+    {
+      "id": "bel-onana-a",
+      "firstName": "Amadou",
+      "lastName": "Onana",
+      "position": "DM",
+      "slot": "LDM",
+      "attributes": {
+        "attack": 68,
+        "defend": 80,
+        "transitionToAttack": 76,
+        "transitionToDefense": 82,
+        "ballControl": 78,
+        "accuracy": 74,
+        "pace": 74,
+        "shotPower": 72
+      }
+    },
+    {
+      "id": "bel-tielemans-y",
+      "firstName": "Youri",
+      "lastName": "Tielemans",
+      "position": "DM",
+      "slot": "RDM",
+      "attributes": {
+        "attack": 80,
+        "defend": 74,
+        "transitionToAttack": 78,
+        "transitionToDefense": 74,
+        "ballControl": 86,
+        "accuracy": 86,
+        "pace": 66,
+        "shotPower": 84
+      }
+    },
+    {
+      "id": "bel-doku-j",
+      "firstName": "Jérémy",
+      "lastName": "Doku",
+      "position": "LW",
+      "slot": "LW",
+      "attributes": {
+        "attack": 82,
+        "defend": 50,
+        "transitionToAttack": 90,
+        "transitionToDefense": 54,
+        "ballControl": 86,
+        "accuracy": 76,
+        "pace": 94,
+        "shotPower": 72
+      }
+    },
+    {
+      "id": "bel-de-bruyne-k",
+      "firstName": "Kevin",
+      "lastName": "De Bruyne",
+      "position": "AM",
+      "slot": "AM",
+      "attributes": {
+        "attack": 92,
+        "defend": 68,
+        "transitionToAttack": 86,
+        "transitionToDefense": 70,
+        "ballControl": 92,
+        "accuracy": 96,
+        "pace": 70,
+        "shotPower": 90
+      }
+    },
+    {
+      "id": "bel-trossard-l",
+      "firstName": "Leandro",
+      "lastName": "Trossard",
+      "position": "RW",
+      "slot": "RW",
+      "attributes": {
+        "attack": 84,
+        "defend": 58,
+        "transitionToAttack": 86,
+        "transitionToDefense": 62,
+        "ballControl": 86,
+        "accuracy": 82,
+        "pace": 82,
+        "shotPower": 76
+      }
+    },
+    {
+      "id": "bel-lukaku-r",
+      "firstName": "Romelu",
+      "lastName": "Lukaku",
+      "position": "ST",
+      "slot": "ST",
+      "attributes": {
+        "attack": 86,
+        "defend": 56,
+        "transitionToAttack": 74,
+        "transitionToDefense": 58,
+        "ballControl": 76,
+        "accuracy": 80,
+        "pace": 76,
+        "shotPower": 90
+      }
+    },
+    {
+      "id": "bel-sels-m",
+      "firstName": "Matz",
+      "lastName": "Sels",
+      "position": "GK",
+      "attributes": {
+        "attack": 28,
+        "defend": 80,
+        "transitionToAttack": 44,
+        "transitionToDefense": 76,
+        "ballControl": 64,
+        "accuracy": 66,
+        "pace": 54,
+        "shotPower": 66
+      }
+    },
+    {
+      "id": "bel-vertonghen-j",
+      "firstName": "Jan",
+      "lastName": "Vertonghen",
+      "position": "CB",
+      "attributes": {
+        "attack": 52,
+        "defend": 78,
+        "transitionToAttack": 60,
+        "transitionToDefense": 76,
+        "ballControl": 78,
+        "accuracy": 78,
+        "pace": 52,
+        "shotPower": 68
+      }
+    },
+    {
+      "id": "bel-meunier-t",
+      "firstName": "Thomas",
+      "lastName": "Meunier",
+      "position": "RB",
+      "attributes": {
+        "attack": 64,
+        "defend": 74,
+        "transitionToAttack": 72,
+        "transitionToDefense": 74,
+        "ballControl": 70,
+        "accuracy": 74,
+        "pace": 68,
+        "shotPower": 70
+      }
+    },
+    {
+      "id": "bel-bornauw-s",
+      "firstName": "Sebastiaan",
+      "lastName": "Bornauw",
+      "position": "CB",
+      "attributes": {
+        "attack": 50,
+        "defend": 78,
+        "transitionToAttack": 60,
+        "transitionToDefense": 76,
+        "ballControl": 66,
+        "accuracy": 64,
+        "pace": 68,
+        "shotPower": 72
+      }
+    },
+    {
+      "id": "bel-vranckx-a",
+      "firstName": "Aster",
+      "lastName": "Vranckx",
+      "position": "CM",
+      "attributes": {
+        "attack": 72,
+        "defend": 74,
+        "transitionToAttack": 76,
+        "transitionToDefense": 76,
+        "ballControl": 74,
+        "accuracy": 72,
+        "pace": 72,
+        "shotPower": 72
+      }
+    },
+    {
+      "id": "bel-mangala-o",
+      "firstName": "Orel",
+      "lastName": "Mangala",
+      "position": "DM",
+      "attributes": {
+        "attack": 66,
+        "defend": 76,
+        "transitionToAttack": 72,
+        "transitionToDefense": 76,
+        "ballControl": 74,
+        "accuracy": 70,
+        "pace": 72,
+        "shotPower": 68
+      }
+    },
+    {
+      "id": "bel-witsel-a",
+      "firstName": "Axel",
+      "lastName": "Witsel",
+      "position": "DM",
+      "attributes": {
+        "attack": 68,
+        "defend": 78,
+        "transitionToAttack": 66,
+        "transitionToDefense": 76,
+        "ballControl": 80,
+        "accuracy": 80,
+        "pace": 54,
+        "shotPower": 72
+      }
+    },
+    {
+      "id": "bel-openda-l",
+      "firstName": "Lois",
+      "lastName": "Openda",
+      "position": "ST",
+      "attributes": {
+        "attack": 80,
+        "defend": 52,
+        "transitionToAttack": 84,
+        "transitionToDefense": 56,
+        "ballControl": 70,
+        "accuracy": 70,
+        "pace": 92,
+        "shotPower": 78
+      }
+    },
+    {
+      "id": "bel-lukebakio-d",
+      "firstName": "Dodi",
+      "lastName": "Lukebakio",
+      "position": "RW",
+      "attributes": {
+        "attack": 76,
+        "defend": 50,
+        "transitionToAttack": 80,
+        "transitionToDefense": 54,
+        "ballControl": 74,
+        "accuracy": 72,
+        "pace": 84,
+        "shotPower": 74
+      }
+    }
+  ]
+}

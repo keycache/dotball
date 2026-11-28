@@ -98,6 +98,10 @@ function AverageRow({ team }: { team: TeamDefinition }) {
     <p className="text-xs text-slate-300" aria-label={`${team.country} averages`}>
       Avg — ATT {avg.attack} · DEF {avg.defend} · T→A {avg.transitionToAttack} · T→D{' '}
       {avg.transitionToDefense} · BC {avg.ballControl}
+      <span className="hidden text-slate-500 sm:inline">
+        {' '}
+        · ACC {avg.accuracy} · PAC {avg.pace} · PWR {avg.shotPower}
+      </span>
     </p>
   )
 }

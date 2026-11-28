@@ -2,7 +2,7 @@ import { PASSING } from '../config/constants'
 import type { Random } from '../engine/random'
 import { FIELD_LENGTH } from '../models/types'
 import type { BallState, PlayerDefinition, PlayerState, Point } from '../models/types'
-import { passAccuracy } from './probabilities'
+import { passAccuracy, powerSpeedFactor } from './probabilities'
 
 export function distanceToSegment(p: Point, a: Point, b: Point): number {
   const abx = b.x - a.x
@@ -94,11 +94,13 @@ export function launchPass(
   passer: PlayerState,
   receiver: PlayerState,
   passerRating: number,
+  passerPower: number,
   pressure: number,
   random: Random,
 ): void {
+  const speed = PASSING.speed * powerSpeedFactor(passerPower)
   const distance = Math.hypot(receiver.x - passer.x, receiver.y - passer.y)
-  const travel = distance / PASSING.speed
+  const travel = distance / speed
   let tx = receiver.x + receiver.vx * travel * 0.7
   let ty = receiver.y + receiver.vy * travel * 0.7
 
@@ -120,7 +122,7 @@ export function launchPass(
   ball.intendedReceiverId = receiver.playerId
   ball.targetX = Math.min(FIELD_LENGTH, Math.max(0, tx))
   ball.targetY = ty
-  ball.vx = (dx / length) * PASSING.speed
-  ball.vy = (dy / length) * PASSING.speed
+  ball.vx = (dx / length) * speed
+  ball.vy = (dy / length) * speed
   passer.cooldownSeconds = PASSING.passerCooldownSeconds
 }

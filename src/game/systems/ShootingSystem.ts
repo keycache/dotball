@@ -4,7 +4,7 @@ import { PITCH } from '../models/pitch'
 import { FIELD_LENGTH, FIELD_WIDTH } from '../models/types'
 import type { BallState, PlayerState } from '../models/types'
 import type { PitchSide } from '../entities/Team'
-import { aimSigma, saveChance } from './probabilities'
+import { aimSigma, powerSpeedFactor, saveChance } from './probabilities'
 import { closestPointOnSegment } from './PassingSystem'
 
 /** x coordinate of the goal line a team attacks. */
@@ -34,6 +34,7 @@ export function launchShot(
   ball: BallState,
   shooter: PlayerState,
   shooterRating: number,
+  shooterPower: number,
   goalLineX: number,
   pressure: number,
   random: Random,
@@ -58,8 +59,9 @@ export function launchShot(
   ball.lastTouchTeamId = shooter.teamId
   ball.targetX = goalLineX
   ball.targetY = crossingY
-  ball.vx = (dx / length) * SHOOTING.speed
-  ball.vy = (dy / length) * SHOOTING.speed
+  const speed = SHOOTING.speed * powerSpeedFactor(shooterPower)
+  ball.vx = (dx / length) * speed
+  ball.vy = (dy / length) * speed
   shooter.cooldownSeconds = SHOOTING.shooterCooldownSeconds
 
   return { onTarget: crossingY >= yMin && crossingY <= yMax, crossingY }

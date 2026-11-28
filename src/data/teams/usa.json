@@ -1,0 +1,343 @@
+{
+  "id": "usa",
+  "country": "United States",
+  "shortName": "USA",
+  "primaryColor": "#4f46e5",
+  "secondaryColor": "#ef4444",
+  "goalkeeperColor": "#84cc16",
+  "formationId": "4-2-3-1",
+  "notes": "Attributes are approximate gameplay values for this toy simulation. They are not official FIFA/EA ratings or live statistics.",
+  "players": [
+    {
+      "id": "usa-turner-m",
+      "firstName": "Matt",
+      "lastName": "Turner",
+      "position": "GK",
+      "slot": "GK",
+      "attributes": {
+        "attack": 28,
+        "defend": 80,
+        "transitionToAttack": 46,
+        "transitionToDefense": 76,
+        "ballControl": 64,
+        "accuracy": 66,
+        "pace": 56,
+        "shotPower": 66
+      }
+    },
+    {
+      "id": "usa-robinson-a",
+      "firstName": "Antonee",
+      "lastName": "Robinson",
+      "position": "LB",
+      "slot": "LB",
+      "attributes": {
+        "attack": 68,
+        "defend": 74,
+        "transitionToAttack": 84,
+        "transitionToDefense": 76,
+        "ballControl": 74,
+        "accuracy": 74,
+        "pace": 90,
+        "shotPower": 68
+      }
+    },
+    {
+      "id": "usa-richards-c",
+      "firstName": "Chris",
+      "lastName": "Richards",
+      "position": "CB",
+      "slot": "LCB",
+      "attributes": {
+        "attack": 50,
+        "defend": 78,
+        "transitionToAttack": 62,
+        "transitionToDefense": 76,
+        "ballControl": 68,
+        "accuracy": 66,
+        "pace": 68,
+        "shotPower": 68
+      }
+    },
+    {
+      "id": "usa-ream-t",
+      "firstName": "Tim",
+      "lastName": "Ream",
+      "position": "CB",
+      "slot": "RCB",
+      "attributes": {
+        "attack": 48,
+        "defend": 78,
+        "transitionToAttack": 60,
+        "transitionToDefense": 76,
+        "ballControl": 68,
+        "accuracy": 68,
+        "pace": 58,
+        "shotPower": 68
+      }
+    },
+    {
+      "id": "usa-dest-s",
+      "firstName": "Sergiño",
+      "lastName": "Dest",
+      "position": "RB",
+      "slot": "RB",
+      "attributes": {
+        "attack": 68,
+        "defend": 72,
+        "transitionToAttack": 80,
+        "transitionToDefense": 72,
+        "ballControl": 74,
+        "accuracy": 72,
+        "pace": 84,
+        "shotPower": 68
+      }
+    },
+    {
+      "id": "usa-adams-t",
+      "firstName": "Tyler",
+      "lastName": "Adams",
+      "position": "DM",
+      "slot": "LDM",
+      "attributes": {
+        "attack": 66,
+        "defend": 80,
+        "transitionToAttack": 72,
+        "transitionToDefense": 82,
+        "ballControl": 74,
+        "accuracy": 72,
+        "pace": 70,
+        "shotPower": 70
+      }
+    },
+    {
+      "id": "usa-musah-y",
+      "firstName": "Yunus",
+      "lastName": "Musah",
+      "position": "DM",
+      "slot": "RDM",
+      "attributes": {
+        "attack": 70,
+        "defend": 74,
+        "transitionToAttack": 80,
+        "transitionToDefense": 76,
+        "ballControl": 78,
+        "accuracy": 72,
+        "pace": 80,
+        "shotPower": 68
+      }
+    },
+    {
+      "id": "usa-pulisic-c",
+      "firstName": "Christian",
+      "lastName": "Pulisic",
+      "position": "LW",
+      "slot": "LW",
+      "attributes": {
+        "attack": 84,
+        "defend": 58,
+        "transitionToAttack": 86,
+        "transitionToDefense": 62,
+        "ballControl": 86,
+        "accuracy": 82,
+        "pace": 84,
+        "shotPower": 78
+      }
+    },
+    {
+      "id": "usa-reyna-g",
+      "firstName": "Gio",
+      "lastName": "Reyna",
+      "position": "AM",
+      "slot": "AM",
+      "attributes": {
+        "attack": 78,
+        "defend": 58,
+        "transitionToAttack": 78,
+        "transitionToDefense": 60,
+        "ballControl": 82,
+        "accuracy": 80,
+        "pace": 74,
+        "shotPower": 72
+      }
+    },
+    {
+      "id": "usa-weah-t",
+      "firstName": "Timothy",
+      "lastName": "Weah",
+      "position": "RW",
+      "slot": "RW",
+      "attributes": {
+        "attack": 76,
+        "defend": 56,
+        "transitionToAttack": 82,
+        "transitionToDefense": 60,
+        "ballControl": 74,
+        "accuracy": 72,
+        "pace": 88,
+        "shotPower": 70
+      }
+    },
+    {
+      "id": "usa-balogun-f",
+      "firstName": "Folarin",
+      "lastName": "Balogun",
+      "position": "ST",
+      "slot": "ST",
+      "attributes": {
+        "attack": 80,
+        "defend": 54,
+        "transitionToAttack": 76,
+        "transitionToDefense": 58,
+        "ballControl": 74,
+        "accuracy": 78,
+        "pace": 80,
+        "shotPower": 80
+      }
+    },
+    {
+      "id": "usa-horvath-e",
+      "firstName": "Ethan",
+      "lastName": "Horvath",
+      "position": "GK",
+      "attributes": {
+        "attack": 28,
+        "defend": 76,
+        "transitionToAttack": 44,
+        "transitionToDefense": 72,
+        "ballControl": 62,
+        "accuracy": 64,
+        "pace": 54,
+        "shotPower": 64
+      }
+    },
+    {
+      "id": "usa-carter-vickers-c",
+      "firstName": "Cameron",
+      "lastName": "Carter-Vickers",
+      "position": "CB",
+      "attributes": {
+        "attack": 48,
+        "defend": 78,
+        "transitionToAttack": 60,
+        "transitionToDefense": 76,
+        "ballControl": 66,
+        "accuracy": 64,
+        "pace": 66,
+        "shotPower": 66
+      }
+    },
+    {
+      "id": "usa-scally-j",
+      "firstName": "Joe",
+      "lastName": "Scally",
+      "position": "RB",
+      "attributes": {
+        "attack": 62,
+        "defend": 72,
+        "transitionToAttack": 72,
+        "transitionToDefense": 72,
+        "ballControl": 70,
+        "accuracy": 70,
+        "pace": 78,
+        "shotPower": 64
+      }
+    },
+    {
+      "id": "usa-cannon-j",
+      "firstName": "Joe",
+      "lastName": "Cannon",
+      "position": "LB",
+      "attributes": {
+        "attack": 60,
+        "defend": 70,
+        "transitionToAttack": 70,
+        "transitionToDefense": 70,
+        "ballControl": 66,
+        "accuracy": 66,
+        "pace": 74,
+        "shotPower": 64
+      }
+    },
+    {
+      "id": "usa-mckennie-w",
+      "firstName": "Weston",
+      "lastName": "McKennie",
+      "position": "CM",
+      "attributes": {
+        "attack": 74,
+        "defend": 74,
+        "transitionToAttack": 80,
+        "transitionToDefense": 78,
+        "ballControl": 74,
+        "accuracy": 70,
+        "pace": 80,
+        "shotPower": 76
+      }
+    },
+    {
+      "id": "usa-tillman-m",
+      "firstName": "Malik",
+      "lastName": "Tillman",
+      "position": "CM",
+      "attributes": {
+        "attack": 74,
+        "defend": 64,
+        "transitionToAttack": 76,
+        "transitionToDefense": 66,
+        "ballControl": 76,
+        "accuracy": 76,
+        "pace": 76,
+        "shotPower": 74
+      }
+    },
+    {
+      "id": "usa-roldan-c",
+      "firstName": "Cristian",
+      "lastName": "Roldan",
+      "position": "DM",
+      "attributes": {
+        "attack": 68,
+        "defend": 72,
+        "transitionToAttack": 70,
+        "transitionToDefense": 74,
+        "ballControl": 72,
+        "accuracy": 72,
+        "pace": 66,
+        "shotPower": 70
+      }
+    },
+    {
+      "id": "usa-pepi-r",
+      "firstName": "Ricardo",
+      "lastName": "Pepi",
+      "position": "ST",
+      "attributes": {
+        "attack": 76,
+        "defend": 52,
+        "transitionToAttack": 72,
+        "transitionToDefense": 56,
+        "ballControl": 68,
+        "accuracy": 72,
+        "pace": 76,
+        "shotPower": 78
+      }
+    },
+    {
+      "id": "usa-aaronson-b",
+      "firstName": "Brenden",
+      "lastName": "Aaronson",
+      "position": "LW",
+      "attributes": {
+        "attack": 74,
+        "defend": 58,
+        "transitionToAttack": 78,
+        "transitionToDefense": 62,
+        "ballControl": 74,
+        "accuracy": 72,
+        "pace": 78,
+        "shotPower": 70
+      }
+    }
+  ]
+}

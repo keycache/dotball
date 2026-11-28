@@ -19,7 +19,10 @@
         "defend": 92,
         "transitionToAttack": 50,
         "transitionToDefense": 86,
-        "ballControl": 72
+        "ballControl": 72,
+        "accuracy": 74,
+        "pace": 58,
+        "shotPower": 70
       }
     },
     {
@@ -33,7 +36,10 @@
         "defend": 78,
         "transitionToAttack": 74,
         "transitionToDefense": 80,
-        "ballControl": 76
+        "ballControl": 76,
+        "accuracy": 74,
+        "pace": 74,
+        "shotPower": 72
       }
     },
     {
@@ -47,7 +53,10 @@
         "defend": 87,
         "transitionToAttack": 72,
         "transitionToDefense": 88,
-        "ballControl": 76
+        "ballControl": 76,
+        "accuracy": 70,
+        "pace": 76,
+        "shotPower": 78
       }
     },
     {
@@ -61,7 +70,10 @@
         "defend": 82,
         "transitionToAttack": 60,
         "transitionToDefense": 80,
-        "ballControl": 72
+        "ballControl": 72,
+        "accuracy": 70,
+        "pace": 56,
+        "shotPower": 74
       }
     },
     {
@@ -75,7 +87,10 @@
         "defend": 78,
         "transitionToAttack": 80,
         "transitionToDefense": 78,
-        "ballControl": 76
+        "ballControl": 76,
+        "accuracy": 76,
+        "pace": 80,
+        "shotPower": 72
       }
     },
     {
@@ -89,7 +104,10 @@
         "defend": 82,
         "transitionToAttack": 86,
         "transitionToDefense": 84,
-        "ballControl": 89
+        "ballControl": 89,
+        "accuracy": 88,
+        "pace": 72,
+        "shotPower": 78
       }
     },
     {
@@ -103,7 +121,10 @@
         "defend": 84,
         "transitionToAttack": 84,
         "transitionToDefense": 86,
-        "ballControl": 88
+        "ballControl": 88,
+        "accuracy": 87,
+        "pace": 74,
+        "shotPower": 80
       }
     },
     {
@@ -117,7 +138,10 @@
         "defend": 80,
         "transitionToAttack": 84,
         "transitionToDefense": 84,
-        "ballControl": 86
+        "ballControl": 86,
+        "accuracy": 85,
+        "pace": 76,
+        "shotPower": 82
       }
     },
     {
@@ -131,7 +155,10 @@
         "defend": 66,
         "transitionToAttack": 90,
         "transitionToDefense": 70,
-        "ballControl": 86
+        "ballControl": 86,
+        "accuracy": 84,
+        "pace": 86,
+        "shotPower": 80
       }
     },
     {
@@ -145,7 +172,10 @@
         "defend": 70,
         "transitionToAttack": 88,
         "transitionToDefense": 74,
-        "ballControl": 86
+        "ballControl": 86,
+        "accuracy": 86,
+        "pace": 80,
+        "shotPower": 86
       }
     },
     {
@@ -159,7 +189,10 @@
         "defend": 62,
         "transitionToAttack": 92,
         "transitionToDefense": 64,
-        "ballControl": 99
+        "ballControl": 99,
+        "accuracy": 97,
+        "pace": 72,
+        "shotPower": 84
       }
     },
     {
@@ -172,7 +205,10 @@
         "defend": 82,
         "transitionToAttack": 45,
         "transitionToDefense": 78,
-        "ballControl": 66
+        "ballControl": 66,
+        "accuracy": 66,
+        "pace": 54,
+        "shotPower": 66
       }
     },
     {
@@ -185,7 +221,10 @@
         "defend": 86,
         "transitionToAttack": 76,
         "transitionToDefense": 84,
-        "ballControl": 82
+        "ballControl": 82,
+        "accuracy": 78,
+        "pace": 70,
+        "shotPower": 72
       }
     },
     {
@@ -198,7 +237,10 @@
         "defend": 78,
         "transitionToAttack": 78,
         "transitionToDefense": 80,
-        "ballControl": 72
+        "ballControl": 72,
+        "accuracy": 72,
+        "pace": 78,
+        "shotPower": 70
       }
     },
     {
@@ -211,7 +253,10 @@
         "defend": 80,
         "transitionToAttack": 80,
         "transitionToDefense": 82,
-        "ballControl": 74
+        "ballControl": 74,
+        "accuracy": 72,
+        "pace": 76,
+        "shotPower": 72
       }
     },
     {
@@ -224,7 +269,10 @@
         "defend": 80,
         "transitionToAttack": 78,
         "transitionToDefense": 80,
-        "ballControl": 88
+        "ballControl": 88,
+        "accuracy": 86,
+        "pace": 60,
+        "shotPower": 86
       }
     },
     {
@@ -237,7 +285,10 @@
         "defend": 80,
         "transitionToAttack": 80,
         "transitionToDefense": 82,
-        "ballControl": 82
+        "ballControl": 82,
+        "accuracy": 80,
+        "pace": 74,
+        "shotPower": 74
       }
     },
     {
@@ -250,7 +301,10 @@
         "defend": 66,
         "transitionToAttack": 80,
         "transitionToDefense": 66,
-        "ballControl": 86
+        "ballControl": 86,
+        "accuracy": 86,
+        "pace": 72,
+        "shotPower": 82
       }
     },
     {
@@ -263,7 +317,10 @@
         "defend": 64,
         "transitionToAttack": 84,
         "transitionToDefense": 66,
-        "ballControl": 80
+        "ballControl": 80,
+        "accuracy": 78,
+        "pace": 84,
+        "shotPower": 78
       }
     },
     {
@@ -276,7 +333,10 @@
         "defend": 56,
         "transitionToAttack": 88,
         "transitionToDefense": 60,
-        "ballControl": 78
+        "ballControl": 78,
+        "accuracy": 74,
+        "pace": 92,
+        "shotPower": 78
       }
     }
   ]

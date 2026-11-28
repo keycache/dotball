@@ -66,7 +66,7 @@ describe('launchShot', () => {
     let onTarget = 0
     for (let i = 0; i < 200; i++) {
       const ball = { x: 900, y: 340, vx: 0, vy: 0, mode: 'CONTROLLED' as const }
-      const result = launchShot(ball, playerAt(900, 340), 90, FIELD_LENGTH, 0, random)
+      const result = launchShot(ball, playerAt(900, 340), 90, 70, FIELD_LENGTH, 0, random)
       expect(ball.mode).toBe('SHOT')
       expect(ball.vx).toBeGreaterThan(0)
       expect(Math.hypot(ball.vx, ball.vy)).toBeCloseTo(SHOOTING.speed)

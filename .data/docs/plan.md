@@ -436,12 +436,214 @@ Flow: Start → Team selection → Line ups → Match → Results.
 -   Direct navigation to `/results` without a finished match redirects
     away.
 
+## Tournament mode (Phases 18--25)
+
+### Decisions
+
+-   Entry: the start screen has two buttons, "Quick match" (existing
+    flow) and "Tournament".
+-   16 teams, 4 groups of 4, single round robin (6 matches per group,
+    24 group matches). Knockouts start at the quarter-final: QF 4,
+    SF 2, Final 1 = 7 knockout matches (no third-place match), 31
+    matches in total.
+-   Teams: 16 hand-written squads (8 new, same quality as the existing
+    8), 18--23 players each.
+-   Draw: the 4 strongest teams (average overall rating of the default
+    XI) go one per group (seeded pots); the other 12 are drawn randomly
+    into the groups. The user can see the draw before starting.
+-   Group ranking: points (3/1/0), goal difference, goals for, then
+    random. The top two of each group advance. Quarter-finals: 1A v 2B,
+    1C v 2D, 1B v 2A, 1D v 2C. Semi-finals pair the winners of adjacent
+    quarter-finals in bracket order.
+-   Knockout draws: extra time of two 30 s halves (no golden goal), then
+    a penalty shootout (5 kicks each, early finish when decided, then
+    sudden death).
+-   The user watches every match, with an option to auto-simulate a
+    match (or the rest of a round) for a quick result.
+-   Line ups: best XI and the team's default formation are picked
+    automatically for each match.
+-   Match length: half length is chosen once at tournament start
+    (default 90 s) and applies to every match.
+-   Confetti escalates by stage: match win < quarter-final < semi-final
+    < final (and the champion screen).
+-   One tournament hub page with tabs: Groups, Fixtures/Results,
+    Bracket. A History page lists past tournaments.
+-   Persistence: `localStorage` as JSON, versioned key. Only completed
+    matches are saved; reloading mid-match returns to the hub and the
+    match restarts from kickoff. Full event logs of every match are kept
+    in a compact encoding. The most recent 5 tournaments are kept; the
+    oldest is dropped only after a warning. "Restart tournament" clears
+    the active tournament; past tournaments stay until explicitly
+    cleared.
+-   Three new player attributes: `accuracy` (ball placement for passes
+    and penalties), `pace` (running speed, used for ball chase) and
+    `shotPower` (pass and shot speed, penalties). They are hand-written
+    for all 16 teams, in addition to the existing five.
+
+## Phase 18 --- New attributes and 16 squads
+
+### Work
+
+-   Add `accuracy`, `pace`, `shotPower` to `PlayerAttributes` and
+    `ATTRIBUTE_KEYS`; update validation (integers 1--100), the overall
+    rating weights and the JSON loader.
+-   Hand-write the three values for every player of the existing 8
+    squads; hand-write 8 new squads (new `src/data/teams/*.json`) with
+    all eight attributes.
+-   `ALL_TEAMS` has 16 entries; validation still checks squad size,
+    positions and formation feasibility.
+-   Show the new attributes on the line-up screen (compact) and in the
+    results tables.
+-   Wire the attributes into the engine: `pace` replaces the rating as
+    the top-speed driver and drives ball chase; `accuracy` reduces pass
+    and shot aim error; `shotPower` sets pass/shot speed (and range).
+-   Re-tune so matches stay at about 1--3 goals per 60 s match.
+
+### Acceptance criteria
+
+-   Loader tests cover the new fields and all 16 teams.
+-   Faster players cover more ground; accurate players have lower aim
+    error (seeded statistical tests).
+
+## Phase 19 --- Extra time and penalty shootout engine
+
+### Work
+
+-   Match phases: add `EXTRA_TIME_1`, `EXTRA_TIME_2`, `EXTRA_TIME_BREAK`
+    and `PENALTIES`. Extra time is two 30 s halves with a side switch
+    and no golden goal. Used only when a flag says the match needs a
+    winner.
+-   Shootout: 5 kicks each, alternating, ending early once one team
+    cannot be caught; then sudden death rounds. A kick is placed by
+    `accuracy` and speed from `shotPower`; the keeper dives using
+    `defend` and chance. Events (`PENALTY_TAKEN`, `PENALTY_SCORED`,
+    `PENALTY_SAVED`, `PENALTY_MISSED`) feed the statistics.
+-   Shootout is played on the pitch: kicker, ball and the keeper's dive
+    are visible; the score shows the shootout tally.
+-   Regular-time score and the shootout score are kept separately; the
+    winner is known after the shootout.
+
+### Acceptance criteria
+
+-   Seeded tests: tied after 2 halves goes to extra time, tied after
+    extra time goes to a shootout, and the shootout always produces a
+    winner.
+-   Early-finish and sudden-death rules are unit tested.
+
+## Phase 20 --- Tournament domain model
+
+### Work
+
+-   Pure TypeScript module (no React): tournament state with groups,
+    fixtures, results, knockout bracket and champion.
+-   Draw (seeded pots by average XI rating, rest random, injectable
+    random), round-robin schedule, group table with the tie-breaks,
+    qualifiers, bracket creation and advancement.
+-   A match result record: score, extra-time and shootout outcomes,
+    winner, and the event log.
+-   Auto-simulate helper that runs a match headlessly and returns the
+    same result record.
+
+### Acceptance criteria
+
+-   Unit tests for the draw (one top seed per group), schedule
+    (6 matches per group), tie-break order, bracket pairing and
+    advancement through to a champion.
+
+## Phase 21 --- Persistence and history
+
+### Work
+
+-   `localStorage` store with a versioned key, JSON serialisation and a
+    compact event encoding; migration guard for unknown versions.
+-   Active tournament is saved after every completed match and the
+    app restores it on load.
+-   History: when a tournament ends it is stored as a completed
+    tournament. Keep the latest 5; show a warning before the oldest
+    is dropped. Explicit "Clear history" removes the completed ones.
+-   "Restart tournament" clears the active tournament only.
+-   Handles storage errors (quota, disabled storage) with a visible
+    message and an in-memory fallback.
+
+### Acceptance criteria
+
+-   Round-trip tests (save then load equals original), the 5-tournament
+    cap, restart and clear behaviour, and corrupt-data handling.
+
+## Phase 22 --- Tournament start and hub
+
+### Work
+
+-   Start screen: "Quick match" and "Tournament" buttons. Routes for
+    `/tournament`, `/tournament/new`, `/tournament/history`.
+-   New tournament screen: choose half length (default 90 s), see the
+    drawn groups, "Redraw" and "Start tournament". If a saved active
+    tournament exists, offer "Continue" and "Restart".
+-   Hub page with tabs: Groups (tables), Fixtures/Results (all matches
+    with scores, "Play next match", "Auto-simulate this match",
+    "Auto-simulate round"), Bracket (quarter-finals to final).
+-   Route guards for tournament pages.
+
+### Acceptance criteria
+
+-   The hub renders from saved state after a refresh and shows the next
+    fixture clearly.
+
+## Phase 23 --- Tournament match page
+
+### Work
+
+-   Reuse the single-column match screen. Show the stage ("Group B,
+    Matchday 2", "Quarter-final") and, for knockouts, the bracket
+    position on the match page.
+-   Knockout draws go to extra time (with its own countdown) and then
+    the on-pitch penalty shootout, with the shootout score shown.
+-   Auto-pick the best XI per position group for the team's default
+    formation; no line-up screens.
+-   At full-time the result is saved, then the user returns to the hub
+    (hold, Skip and Pause as for quick matches).
+
+### Acceptance criteria
+
+-   A completed match is saved exactly once; leaving a match mid-way
+    saves nothing.
+
+## Phase 24 --- Tournament celebrations and champion
+
+### Work
+
+-   Confetti intensity by stage: match win, quarter-final, semi-final,
+    final; the champion screen has the grandest version (more pieces,
+    more colours, repeated bursts, longer duration).
+-   Champion screen with the final result, bracket summary and
+    tournament top scorers.
+
+### Acceptance criteria
+
+-   Confetti props map stage to intensity and are unit tested.
+
+## Phase 25 --- History page and tournament polish
+
+### Work
+
+-   History page lists completed tournaments (date, champion, final);
+    opening one shows the same Groups, Fixtures/Results and Bracket
+    tabs read-only, and any match opens its results screen from the
+    saved event log.
+-   "Clear history" with confirmation; storage usage indicator and
+    near-limit warning.
+-   Mobile layout check and regression run of the full flow.
+
+### Acceptance criteria
+
+-   Past tournaments remain until explicitly cleared; refresh keeps
+    them.
+
 ## Deferred features
 
--   Player-specific physical attributes (pace, stamina).
+-   Player-specific stamina.
 -   Substitutions, injuries, cards and fouls.
 -   Offside and advanced rules.
--   Extra time and penalty shootouts.
 -   Tactical presets and formation changes.
 -   Replay, commentary, speed controls and detailed analytics.
 -   Online multiplayer, server persistence and external live data.

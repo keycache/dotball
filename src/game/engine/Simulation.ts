@@ -1,7 +1,7 @@
 import { PASSING, POSSESSION, SHOOTING, SIM, TRANSITION } from '../config/constants'
 import { createKickoffSetup, defendingSides, type Half, type PitchSide } from '../entities/Team'
 import { PITCH } from '../models/pitch'
-import { possessionQuality } from '../models/types'
+import { placementQuality } from '../models/types'
 import type { BallState, PlayerState, Point, TeamDefinition } from '../models/types'
 import { buildRenderSnapshot } from '../rendering/buildRenderSnapshot'
 import type { RenderSnapshot } from '../rendering/renderSnapshot'
@@ -301,11 +301,13 @@ export class Simulation {
     if (!option) return
     const receiver = option.player
 
+    const passerAttributes = this.definitions.get(passer.playerId)!.attributes
     launchPass(
       ball,
       passer,
       receiver,
-      possessionQuality(this.definitions.get(passer.playerId)!.attributes),
+      placementQuality(passerAttributes),
+      passerAttributes.shotPower,
       pressure,
       this.random,
     )
@@ -353,10 +355,12 @@ export class Simulation {
   }
 
   private takeShot(shooter: PlayerState, goalLineX: number, pressure: number): void {
+    const shooterAttributes = this.definitions.get(shooter.playerId)!.attributes
     const result = launchShot(
       this.ball,
       shooter,
-      possessionQuality(this.definitions.get(shooter.playerId)!.attributes),
+      placementQuality(shooterAttributes),
+      shooterAttributes.shotPower,
       goalLineX,
       pressure,
       this.random,

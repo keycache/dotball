@@ -647,3 +647,34 @@ switching and full-time work correctly. 7. Live score and final summary
 are visible. 8. Basic match statistics are recorded. 9. The application
 runs entirely in the browser. 10. The codebase supports adding teams,
 formations and more player attributes without rewriting the engine.
+
+## 20. Tournament mode
+
+Tournament mode is specified in `plan.md` (Phases 18--25). Summary of
+the rules:
+
+-   16 teams, 4 groups of 4, single round robin; top two advance to
+    the quarter-finals (1A v 2B, 1C v 2D, 1B v 2A, 1D v 2C), then
+    semi-finals and the final. No third-place match.
+-   Draw: the four strongest teams (average overall rating of the
+    default XI) are placed one per group; the rest are random.
+-   Group ranking: points (3/1/0), goal difference, goals for, then
+    random.
+-   Knockout draw: extra time of two 30 s halves (no golden goal), then
+    a penalty shootout: 5 kicks each with early finish, then sudden
+    death. Shootout is played on the pitch.
+-   Half length is chosen once per tournament (default 90 s). The user
+    watches every match and may auto-simulate a match or a round.
+-   Line ups are automatic (best XI, default formation).
+-   Player attributes become eight: attack, defend, transition to
+    attack, transition to defense, ball control, accuracy, pace and
+    shot power.
+-   Persistence: `localStorage` JSON. Completed matches only. Event
+    logs are stored compactly. The latest 5 tournaments are kept; the
+    active tournament can be restarted; history stays until the user
+    clears it.
+-   Pages: tournament hub (Groups, Fixtures/Results, Bracket), match
+    page showing stage and bracket position, champion screen and a
+    history page.
+-   Confetti grows with the stage: match win, quarter-final,
+    semi-final, final, champion.

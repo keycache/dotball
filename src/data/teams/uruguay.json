@@ -1,0 +1,343 @@
+{
+  "id": "uru",
+  "country": "Uruguay",
+  "shortName": "URU",
+  "primaryColor": "#0891b2",
+  "secondaryColor": "#111827",
+  "goalkeeperColor": "#f97316",
+  "formationId": "4-3-3",
+  "notes": "Attributes are approximate gameplay values for this toy simulation. They are not official FIFA/EA ratings or live statistics.",
+  "players": [
+    {
+      "id": "uru-rochet-s",
+      "firstName": "Sergio",
+      "lastName": "Rochet",
+      "position": "GK",
+      "slot": "GK",
+      "attributes": {
+        "attack": 28,
+        "defend": 82,
+        "transitionToAttack": 46,
+        "transitionToDefense": 78,
+        "ballControl": 66,
+        "accuracy": 68,
+        "pace": 56,
+        "shotPower": 68
+      }
+    },
+    {
+      "id": "uru-olivera-m",
+      "firstName": "Mathías",
+      "lastName": "Olivera",
+      "position": "LB",
+      "slot": "LB",
+      "attributes": {
+        "attack": 64,
+        "defend": 78,
+        "transitionToAttack": 74,
+        "transitionToDefense": 78,
+        "ballControl": 72,
+        "accuracy": 72,
+        "pace": 76,
+        "shotPower": 68
+      }
+    },
+    {
+      "id": "uru-araujo-r",
+      "firstName": "Ronald",
+      "lastName": "Araújo",
+      "position": "CB",
+      "slot": "LCB",
+      "attributes": {
+        "attack": 52,
+        "defend": 86,
+        "transitionToAttack": 68,
+        "transitionToDefense": 86,
+        "ballControl": 68,
+        "accuracy": 64,
+        "pace": 80,
+        "shotPower": 72
+      }
+    },
+    {
+      "id": "uru-gimenez-j",
+      "firstName": "José",
+      "lastName": "Giménez",
+      "position": "CB",
+      "slot": "RCB",
+      "attributes": {
+        "attack": 52,
+        "defend": 86,
+        "transitionToAttack": 64,
+        "transitionToDefense": 84,
+        "ballControl": 66,
+        "accuracy": 62,
+        "pace": 70,
+        "shotPower": 72
+      }
+    },
+    {
+      "id": "uru-varela-g",
+      "firstName": "Guillermo",
+      "lastName": "Varela",
+      "position": "RB",
+      "slot": "RB",
+      "attributes": {
+        "attack": 62,
+        "defend": 76,
+        "transitionToAttack": 74,
+        "transitionToDefense": 76,
+        "ballControl": 70,
+        "accuracy": 70,
+        "pace": 76,
+        "shotPower": 66
+      }
+    },
+    {
+      "id": "uru-valverde-f",
+      "firstName": "Federico",
+      "lastName": "Valverde",
+      "position": "CM",
+      "slot": "LCM",
+      "attributes": {
+        "attack": 84,
+        "defend": 80,
+        "transitionToAttack": 90,
+        "transitionToDefense": 84,
+        "ballControl": 84,
+        "accuracy": 80,
+        "pace": 88,
+        "shotPower": 88
+      }
+    },
+    {
+      "id": "uru-ugarte-m",
+      "firstName": "Manuel",
+      "lastName": "Ugarte",
+      "position": "DM",
+      "slot": "DM",
+      "attributes": {
+        "attack": 66,
+        "defend": 84,
+        "transitionToAttack": 74,
+        "transitionToDefense": 86,
+        "ballControl": 76,
+        "accuracy": 72,
+        "pace": 74,
+        "shotPower": 68
+      }
+    },
+    {
+      "id": "uru-bentancur-r",
+      "firstName": "Rodrigo",
+      "lastName": "Bentancur",
+      "position": "CM",
+      "slot": "RCM",
+      "attributes": {
+        "attack": 78,
+        "defend": 78,
+        "transitionToAttack": 78,
+        "transitionToDefense": 78,
+        "ballControl": 86,
+        "accuracy": 84,
+        "pace": 68,
+        "shotPower": 72
+      }
+    },
+    {
+      "id": "uru-pellistri-f",
+      "firstName": "Facundo",
+      "lastName": "Pellistri",
+      "position": "LW",
+      "slot": "LW",
+      "attributes": {
+        "attack": 76,
+        "defend": 56,
+        "transitionToAttack": 84,
+        "transitionToDefense": 58,
+        "ballControl": 76,
+        "accuracy": 72,
+        "pace": 86,
+        "shotPower": 72
+      }
+    },
+    {
+      "id": "uru-nunez-d",
+      "firstName": "Darwin",
+      "lastName": "Núñez",
+      "position": "ST",
+      "slot": "ST",
+      "attributes": {
+        "attack": 84,
+        "defend": 52,
+        "transitionToAttack": 84,
+        "transitionToDefense": 56,
+        "ballControl": 70,
+        "accuracy": 70,
+        "pace": 92,
+        "shotPower": 88
+      }
+    },
+    {
+      "id": "uru-araujo-m",
+      "firstName": "Maximiliano",
+      "lastName": "Araújo",
+      "position": "RW",
+      "slot": "RW",
+      "attributes": {
+        "attack": 74,
+        "defend": 58,
+        "transitionToAttack": 80,
+        "transitionToDefense": 60,
+        "ballControl": 74,
+        "accuracy": 72,
+        "pace": 80,
+        "shotPower": 70
+      }
+    },
+    {
+      "id": "uru-muslera-f",
+      "firstName": "Fernando",
+      "lastName": "Muslera",
+      "position": "GK",
+      "attributes": {
+        "attack": 28,
+        "defend": 80,
+        "transitionToAttack": 44,
+        "transitionToDefense": 76,
+        "ballControl": 62,
+        "accuracy": 64,
+        "pace": 52,
+        "shotPower": 68
+      }
+    },
+    {
+      "id": "uru-caceres-s",
+      "firstName": "Sebastián",
+      "lastName": "Cáceres",
+      "position": "CB",
+      "attributes": {
+        "attack": 50,
+        "defend": 78,
+        "transitionToAttack": 62,
+        "transitionToDefense": 76,
+        "ballControl": 68,
+        "accuracy": 66,
+        "pace": 68,
+        "shotPower": 66
+      }
+    },
+    {
+      "id": "uru-nandez-n",
+      "firstName": "Nahitan",
+      "lastName": "Nández",
+      "position": "RB",
+      "attributes": {
+        "attack": 66,
+        "defend": 78,
+        "transitionToAttack": 76,
+        "transitionToDefense": 80,
+        "ballControl": 70,
+        "accuracy": 68,
+        "pace": 74,
+        "shotPower": 74
+      }
+    },
+    {
+      "id": "uru-vina-m",
+      "firstName": "Matías",
+      "lastName": "Viña",
+      "position": "LB",
+      "attributes": {
+        "attack": 64,
+        "defend": 72,
+        "transitionToAttack": 74,
+        "transitionToDefense": 72,
+        "ballControl": 72,
+        "accuracy": 72,
+        "pace": 76,
+        "shotPower": 68
+      }
+    },
+    {
+      "id": "uru-de-la-cruz-n",
+      "firstName": "Nicolás",
+      "lastName": "De la Cruz",
+      "position": "CM",
+      "attributes": {
+        "attack": 80,
+        "defend": 68,
+        "transitionToAttack": 78,
+        "transitionToDefense": 68,
+        "ballControl": 84,
+        "accuracy": 84,
+        "pace": 72,
+        "shotPower": 78
+      }
+    },
+    {
+      "id": "uru-vecino-m",
+      "firstName": "Matías",
+      "lastName": "Vecino",
+      "position": "CM",
+      "attributes": {
+        "attack": 70,
+        "defend": 74,
+        "transitionToAttack": 72,
+        "transitionToDefense": 74,
+        "ballControl": 72,
+        "accuracy": 70,
+        "pace": 66,
+        "shotPower": 74
+      }
+    },
+    {
+      "id": "uru-zalazar-r",
+      "firstName": "Rodrigo",
+      "lastName": "Zalazar",
+      "position": "CM",
+      "attributes": {
+        "attack": 74,
+        "defend": 68,
+        "transitionToAttack": 76,
+        "transitionToDefense": 68,
+        "ballControl": 76,
+        "accuracy": 74,
+        "pace": 72,
+        "shotPower": 72
+      }
+    },
+    {
+      "id": "uru-suarez-l",
+      "firstName": "Luis",
+      "lastName": "Suárez",
+      "position": "ST",
+      "attributes": {
+        "attack": 84,
+        "defend": 52,
+        "transitionToAttack": 72,
+        "transitionToDefense": 56,
+        "ballControl": 82,
+        "accuracy": 88,
+        "pace": 56,
+        "shotPower": 86
+      }
+    },
+    {
+      "id": "uru-rodriguez-b",
+      "firstName": "Brian",
+      "lastName": "Rodríguez",
+      "position": "LW",
+      "attributes": {
+        "attack": 76,
+        "defend": 54,
+        "transitionToAttack": 82,
+        "transitionToDefense": 56,
+        "ballControl": 76,
+        "accuracy": 72,
+        "pace": 82,
+        "shotPower": 76
+      }
+    }
+  ]
+}
