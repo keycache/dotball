@@ -44,6 +44,20 @@ describe('tournament start and hub', () => {
     expect(screen.queryByRole('status')).not.toBeInTheDocument()
   })
 
+  it('opens the next fixture on the match page and saves nothing when it is left early', () => {
+    const first = renderApp('/tournament/new')
+    fireEvent.click(screen.getByRole('button', { name: 'Start tournament' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Play next match' }))
+    expect(screen.getByRole('heading', { name: 'Group A, Matchday 1' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Restart' })).not.toBeInTheDocument()
+    expect(screen.queryByLabelText('Half length')).not.toBeInTheDocument()
+    first.unmount()
+
+    renderApp('/tournament')
+    expect(screen.getByText(/Next match · Group A, Matchday 1/)).toBeInTheDocument()
+    expect(screen.queryAllByText(/^\d+ – \d+/)).toHaveLength(0)
+  })
+
   it('offers Quick match and Tournament on the start screen', () => {
     renderApp('/')
     expect(screen.getByRole('link', { name: 'Quick match' })).toBeInTheDocument()

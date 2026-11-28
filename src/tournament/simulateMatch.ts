@@ -6,6 +6,20 @@ import type { MatchResult, Stage } from './tournament'
 
 const MAX_STEPS = 60 * 60 * 60
 
+/** The stored result record for a finished simulation. */
+export function resultFromSimulation(
+  sim: Simulation,
+  [a, b]: readonly [TeamDefinition, TeamDefinition],
+): MatchResult {
+  return {
+    score: [computeScore(sim.events, a.id), computeScore(sim.events, b.id)],
+    wentToExtraTime: sim.wentToExtraTime,
+    shootout: sim.penaltyShootout ? [sim.shootoutScore(a.id), sim.shootoutScore(b.id)] : undefined,
+    winnerId: sim.winnerId,
+    events: [...sim.events],
+  }
+}
+
 /** Runs a whole match headlessly with each team's default XI and returns the result record. */
 export function simulateMatch(
   teams: readonly [TeamDefinition, TeamDefinition],
@@ -17,22 +31,12 @@ export function simulateMatch(
     halfDurationSeconds,
     requireWinner: stage !== 'GROUP',
   })
-  let wentToExtraTime = false
   for (let i = 0; i < MAX_STEPS && sim.phase !== 'FULL_TIME'; i++) {
     if (sim.phase === 'HALF_TIME') sim.startSecondHalf()
-    else if (sim.phase === 'EXTRA_TIME_BREAK') {
-      wentToExtraTime = true
-      sim.startExtraTime()
-    } else if (sim.phase === 'EXTRA_TIME_HALF_TIME') sim.startExtraTimeSecondHalf()
+    else if (sim.phase === 'EXTRA_TIME_BREAK') sim.startExtraTime()
+    else if (sim.phase === 'EXTRA_TIME_HALF_TIME') sim.startExtraTimeSecondHalf()
     sim.step()
   }
   if (sim.phase !== 'FULL_TIME') throw new Error('Match did not finish')
-  const [a, b] = teams
-  return {
-    score: [computeScore(sim.events, a.id), computeScore(sim.events, b.id)],
-    wentToExtraTime,
-    shootout: sim.penaltyShootout ? [sim.shootoutScore(a.id), sim.shootoutScore(b.id)] : undefined,
-    winnerId: sim.winnerId,
-    events: [...sim.events],
-  }
+  return resultFromSimulation(sim, teams)
 }

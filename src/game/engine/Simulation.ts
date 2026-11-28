@@ -71,6 +71,8 @@ export class Simulation {
   halfElapsedSeconds = 0
   readonly halfDurationSeconds: number
   readonly extraTimeHalfSeconds: number
+  /** True once extra time has started. */
+  wentToExtraTime = false
   private readonly requireWinner: boolean
   private shootout?: PenaltyShootout /** Seconds each team has held the ball under control. */
   readonly possessionSeconds: Record<string, number>
@@ -137,6 +139,7 @@ export class Simulation {
   /** Leaves the break after a tied second half; extra time starts like a first half. */
   startExtraTime(): void {
     if (this.phase !== 'EXTRA_TIME_BREAK') return
+    this.wentToExtraTime = true
     this.beginPeriod(1, 'EXTRA_TIME_1')
   }
 

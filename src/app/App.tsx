@@ -9,6 +9,7 @@ import TeamSelectScreen from './screens/TeamSelectScreen'
 import NewTournamentScreen from './tournament/NewTournamentScreen'
 import TournamentHistoryScreen from './tournament/TournamentHistoryScreen'
 import TournamentHubScreen from './tournament/TournamentHubScreen'
+import TournamentMatchScreen from './tournament/TournamentMatchScreen'
 import TournamentProvider from './tournament/TournamentProvider'
 
 /**
@@ -55,6 +56,7 @@ export default function App() {
               }
             />
             <Route path="/tournament" element={<TournamentHubScreen />} />
+            <Route path="/tournament/match" element={<TournamentMatchScreen />} />
             <Route path="/tournament/new" element={<NewTournamentScreen />} />
             <Route path="/tournament/history" element={<TournamentHistoryScreen />} />
             <Route path="*" element={<Navigate to="/" replace />} />

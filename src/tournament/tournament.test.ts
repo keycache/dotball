@@ -3,6 +3,7 @@ import { ALL_TEAMS } from '../data/loadTeams'
 import { createRandom } from '../game/engine/random'
 import { simulateMatch } from './simulateMatch'
 import {
+  bracketPosition,
   createTournament,
   drawGroups,
   groupFixtures,
@@ -92,6 +93,16 @@ function playAll(seed: number): Tournament {
 }
 
 describe('bracket', () => {
+  it('describes where a knockout match sits in the bracket', () => {
+    const t = playAll(4)
+    const label = (id: string) => bracketPosition(t.fixtures.find((f) => f.id === id)!)
+    expect(label('QF-1')).toMatch(/Quarter-final 1 of 4.*QF-2/)
+    expect(label('QF-4')).toMatch(/QF-3/)
+    expect(label('SF-2')).toMatch(/Semi-final 2 of 2/)
+    expect(label('FINAL')).toMatch(/champion/)
+    expect(label('A-1-1')).toBeUndefined()
+  })
+
   it('pairs group winners and runners-up and advances through to a champion', () => {
     const t = playAll(4)
     expect(t.fixtures).toHaveLength(31)

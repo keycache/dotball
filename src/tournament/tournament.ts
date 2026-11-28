@@ -275,3 +275,18 @@ export function nextRoundFixtures(tournament: Tournament): Fixture[] {
       !f.result && f.stage === next.stage && (next.stage !== 'GROUP' || f.round === next.round),
   )
 }
+
+/** Where a knockout match sits in the bracket, e.g. "Quarter-final 2 of 4 · winner plays QF-1 winner". */
+export function bracketPosition(fixture: Fixture): string | undefined {
+  const n = Number(fixture.id.split('-')[1])
+  switch (fixture.stage) {
+    case 'QUARTER_FINAL':
+      return `Quarter-final ${n} of 4 · the winner meets the winner of QF-${n % 2 === 1 ? n + 1 : n - 1} in the semi-final`
+    case 'SEMI_FINAL':
+      return `Semi-final ${n} of 2 · the winner reaches the final`
+    case 'FINAL':
+      return 'The winner is the tournament champion'
+    default:
+      return undefined
+  }
+}

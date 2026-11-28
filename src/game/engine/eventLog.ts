@@ -29,6 +29,12 @@ function describe(
       return `${nameOf(event.playerId)} wins the ball from ${nameOf(event.otherPlayerId)}`
     case 'PASS_INTERCEPTED':
       return `${nameOf(event.otherPlayerId)} intercepts ${nameOf(event.playerId)}'s pass`
+    case 'PENALTY_SCORED':
+      return `Penalty scored by ${nameOf(event.playerId)}`
+    case 'PENALTY_SAVED':
+      return `${nameOf(event.otherPlayerId)} saves ${nameOf(event.playerId)}'s penalty`
+    case 'PENALTY_MISSED':
+      return `${nameOf(event.playerId)} misses the penalty`
     default:
       return undefined
   }

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, Navigate } from 'react-router-dom'
+import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { findTeam } from '../../data/loadTeams'
 import { simulateMatch } from '../../tournament/simulateMatch'
 import {
@@ -137,6 +137,7 @@ function BracketTab({ tournament }: { tournament: Tournament }) {
 
 export default function TournamentHubScreen() {
   const { active, recordResult, restartTournament, storageError } = useTournament()
+  const navigate = useNavigate()
   const [tab, setTab] = useState<Tab>('fixtures')
   const [busy, setBusy] = useState(false)
   if (!active) return <Navigate to="/tournament/new" replace />
@@ -184,8 +185,8 @@ export default function TournamentHubScreen() {
               <button
                 type="button"
                 className={button}
-                disabled
-                title="Playing a tournament match on the pitch arrives in the next step"
+                disabled={busy}
+                onClick={() => navigate('/tournament/match')}
               >
                 Play next match
               </button>
