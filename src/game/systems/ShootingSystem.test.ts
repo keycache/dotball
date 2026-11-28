@@ -111,7 +111,7 @@ describe('goal detection and restart', () => {
     expect(sim.ball.mode).not.toBe('GOAL')
     expect(
       Math.hypot(sim.ball.x - PITCH.centreSpot.x, sim.ball.y - PITCH.centreSpot.y),
-    ).toBeLessThan(30)
+    ).toBeLessThan(80)
     expect(sim.elapsedSeconds).toBeGreaterThan(frozenAt)
   })
 

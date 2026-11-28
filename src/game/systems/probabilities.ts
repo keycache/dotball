@@ -23,13 +23,13 @@ export function passAccuracy(rating: number, distance: number, pressure: number)
 
 /** Standard deviation (units) of shot aim error: worse for lower rating, long range and pressure. */
 export function aimSigma(rating: number, distance: number, pressure: number): number {
-  return clamp((100 - rating) * 0.5 + distance * 0.06 + pressure * 8, 4, 80)
+  return clamp((100 - rating) * 0.4 + distance * 0.045 + pressure * 8, 4, 80)
 }
 
 /** Chance that a keeper stops an on-target shot, given how far they are from the shot path. */
 export function saveChance(rating: number, pathDistance: number, reach: number): number {
   const proximity = clamp(1 - pathDistance / reach, 0, 1)
-  return clamp(0.2 + (rating - 70) * 0.01 + 0.5 * proximity, 0.05, 0.85)
+  return clamp(0.15 + (rating - 70) * 0.01 + 0.5 * proximity, 0.05, 0.85)
 }
 
 /** Chance that a nearby player cuts out a ball in flight. */

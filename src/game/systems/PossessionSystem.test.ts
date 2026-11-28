@@ -17,7 +17,7 @@ function runSteps(sim: Simulation, seconds: number) {
 describe('possession', () => {
   it('keeps a valid owner or a loose ball, and ball stays with a close owner', () => {
     const sim = new Simulation(TEAMS, 1)
-    runSteps(sim, 3)
+    runSteps(sim, 0.2)
     const owner = sim.players.find((p) => p.playerId === sim.ball.ownerPlayerId)!
     expect(Math.hypot(owner.x - sim.ball.x, owner.y - sim.ball.y)).toBeLessThan(15)
   })

@@ -57,9 +57,9 @@ export const PASSING = {
   minDistance: 80,
   maxDistance: 420,
   /** Owner must hold the ball this long before deciding to pass (unless pressured). */
-  minHoldSeconds: 1.2,
+  minHoldSeconds: 0.8,
   /** Chance per AI decision to pass once the hold time has elapsed. */
-  passChancePerDecision: 0.35,
+  passChancePerDecision: 0.5,
   /** A pass that lands loose stays "in progress" this long so the receiver can still take it. */
   looseGraceSeconds: 1,
   minScore: -0.35,
@@ -84,11 +84,11 @@ export const MATCH = {
 
 export const SHOOTING = {
   /** Maximum distance from goal-mouth centre at which a player considers shooting. */
-  maxRange: 320,
+  maxRange: 520,
   /** Minimum shot score to shoot; it must also beat the best available pass. */
-  minScore: 0.45,
+  minScore: 0.1,
   /** Chance per AI decision to take the shot once it is preferable. */
-  shootChancePerDecision: 0.5,
+  shootChancePerDecision: 0.8,
   speed: 520,
   shooterCooldownSeconds: 0.6,
   /** The keeper attempts a save when the ball first comes this close. */

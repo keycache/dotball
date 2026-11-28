@@ -1,21 +1,30 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import Confetti from '../components/Confetti'
 import SoccerField from '../components/SoccerField'
 import StatsTable from '../components/StatsTable'
 import TeamLineup from '../components/TeamLineup'
 import { FORMATIONS, TEAMS } from '../data/loadTeams'
 import { FixedStepLoop } from '../game/engine/FixedStepLoop'
+import { buildEventLog, formatMatchTime, type EventLogEntry } from '../game/engine/eventLog'
+import { createRandom } from '../game/engine/random'
 import type { TeamStats } from '../game/engine/matchEvents'
 import { Simulation, type MatchPhase } from '../game/engine/Simulation'
 import { MATCH } from '../game/config/constants'
 
 interface MatchSummary {
-  scoreline: string
+  scoreline: [string, string]
   stats: [TeamStats, TeamStats] | undefined
   goals: string[]
+  log: EventLogEntry[]
   phase: MatchPhase
   clock: string
   result: string
 }
+
+type LeftTab = 'home' | 'away'
+
+const HALF_DURATION_OPTIONS = [15, 30, 60, 90, 120] as const
+const LOG_LIMIT = 40
 
 const PHASE_LABELS: Record<MatchPhase, string> = {
   PRE_MATCH: 'Pre-match',
@@ -34,17 +43,18 @@ const STATS_TITLES: Record<MatchPhase, string> = {
 }
 
 const EMPTY_SUMMARY: MatchSummary = {
-  scoreline: '',
+  scoreline: ['', ''],
   stats: undefined,
   goals: [],
+  log: [],
   phase: 'PRE_MATCH',
   clock: '',
   result: '',
 }
 
-function createMatch(): Simulation {
-  return new Simulation(TEAMS, 1, undefined, {
-    halfDurationSeconds: MATCH.halfDurationSeconds,
+function createMatch(halfDurationSeconds: number): Simulation {
+  return new Simulation(TEAMS, 1, createRandom(Math.floor(Math.random() * 2 ** 31)), {
+    halfDurationSeconds,
     startInPreMatch: true,
   })
 }
@@ -53,39 +63,42 @@ function describeResult(simulation: Simulation): string {
   const [a, b] = TEAMS
   const diff = simulation.score(a.id) - simulation.score(b.id)
   if (diff === 0) return 'Draw'
-  return `${(diff > 0 ? a : b).country} win`
+  return `${(diff > 0 ? a : b).country} WINS!`
 }
 
 const PLAYER_NAMES = new Map(
   TEAMS.flatMap((t) => t.players.map((p) => [p.id, p.lastName] as const)),
 )
-
-function formatClock(seconds: number): string {
-  const whole = Math.floor(seconds)
-  return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, '0')}`
-}
+const nameOf = (id: string | undefined) => PLAYER_NAMES.get(id ?? '') ?? 'Unknown'
 
 function summarise(simulation: Simulation): MatchSummary {
   const { events } = simulation
   return {
     phase: simulation.phase,
-    clock: formatClock(simulation.remainingSeconds),
+    clock: formatMatchTime(simulation.remainingSeconds),
     result: simulation.phase === 'FULL_TIME' ? describeResult(simulation) : '',
-    scoreline: TEAMS.map((t) => `${t.shortName} ${simulation.score(t.id)}`).join(' - '),
+    scoreline: [
+      `${TEAMS[0].shortName} ${simulation.score(TEAMS[0].id)}`,
+      `${simulation.score(TEAMS[1].id)} ${TEAMS[1].shortName}`,
+    ],
     stats: simulation.teamStats(),
+    log: buildEventLog(events, nameOf, LOG_LIMIT),
     goals: events
       .filter((e) => e.type === 'GOAL')
       .map((e) => {
         const team = TEAMS.find((t) => t.id === e.teamId)!
-        return `${PLAYER_NAMES.get(e.playerId) ?? 'Unknown'} (${team.shortName}) ${formatClock(e.timeSeconds)}`
+        return `${nameOf(e.playerId)} (${team.shortName}) ${formatMatchTime(e.timeSeconds)}`
       }),
   }
 }
 
-/** Match view: both lineups beside the pitch; the simulation runs on a fixed step. */
+/** Three columns: lineups/stats tabs, the pitch with match controls, and the live match updates. */
 export default function MatchScreen() {
   const [home, away] = TEAMS
-  const simulationRef = useRef(createMatch())
+  const [halfSeconds, setHalfSeconds] = useState<number>(MATCH.halfDurationSeconds)
+  const [zoomEnabled, setZoomEnabled] = useState(false)
+  const [tab, setTab] = useState<LeftTab>('home')
+  const simulationRef = useRef(createMatch(MATCH.halfDurationSeconds))
   const pausedRef = useRef(false)
   const [paused, setPaused] = useState(false)
   const [summary, setSummary] = useState<MatchSummary>(EMPTY_SUMMARY)
@@ -115,99 +128,160 @@ export default function MatchScreen() {
     setPaused(pausedRef.current)
   }
   const buttonClass = 'rounded bg-slate-700 px-3 py-1 text-sm text-white hover:bg-slate-600'
+  const tabClass = (active: boolean) =>
+    `flex-1 rounded px-2 py-1 text-sm ${active ? 'bg-slate-600 text-white' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'}`
+  const tabs: { id: LeftTab; label: string }[] = [
+    { id: 'home', label: `${home.country} Line Up` },
+    { id: 'away', label: `${away.country} Line Up` },
+  ]
+  const isLive = summary.phase === 'FIRST_HALF' || summary.phase === 'SECOND_HALF'
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-3 p-3 lg:flex-row">
-      <div className="lg:w-72">
-        <TeamLineup
-          team={home}
-          formationName={FORMATIONS[home.formationId].name}
-          kickoffNote="Kicks off the first half"
-        />
-      </div>
-      <div className="flex h-[50vh] min-h-64 flex-col gap-2 lg:h-auto lg:flex-1">
-        <div className="flex justify-center gap-2">
-          <button type="button" className={buttonClass} onClick={togglePause}>
+    <div className="grid min-h-0 flex-1 grid-cols-1 gap-3 p-3 lg:grid-cols-[18rem_minmax(0,1fr)_18rem]">
+      <aside className="flex min-h-0 flex-col gap-2 lg:overflow-y-auto">
+        <div className="flex gap-1" role="tablist">
+          {tabs.map((t) => (
+            <button
+              key={t.id}
+              type="button"
+              role="tab"
+              aria-selected={tab === t.id}
+              className={tabClass(tab === t.id)}
+              onClick={() => setTab(t.id)}
+            >
+              {t.label}
+            </button>
+          ))}
+        </div>
+        {tab === 'home' && (
+          <TeamLineup
+            team={home}
+            formationName={FORMATIONS[home.formationId].name}
+            kickoffNote="Kicks off the first half"
+          />
+        )}
+        {tab === 'away' && (
+          <TeamLineup
+            team={away}
+            formationName={FORMATIONS[away.formationId].name}
+            kickoffNote="Kicks off the second half"
+          />
+        )}
+        {summary.stats && (
+          <div className="rounded-lg bg-slate-800 p-3">
+            <StatsTable
+              teamNames={[home.shortName, away.shortName]}
+              stats={summary.stats}
+              title={STATS_TITLES[summary.phase]}
+            />
+          </div>
+        )}
+      </aside>
+
+      <section className="flex h-[60vh] min-h-64 min-w-0 flex-col gap-2 lg:h-auto">
+        <div className="flex min-h-[5.5rem] flex-wrap content-start items-center justify-center gap-2">
+          <button type="button" className={`${buttonClass} min-w-20`} onClick={togglePause}>
             {paused ? 'Resume' : 'Pause'}
           </button>
           <button
             type="button"
             className={buttonClass}
-            onClick={() => simulationRef.current.kickBall()}
-          >
-            Kick ball
-          </button>
-          <button
-            type="button"
-            className={buttonClass}
-            onClick={() => simulationRef.current.giveBallToNearest()}
-          >
-            Nearest takes ball
-          </button>
-          <button
-            type="button"
-            className={buttonClass}
             onClick={() => {
-              simulationRef.current = createMatch()
+              simulationRef.current = createMatch(halfSeconds)
               pausedRef.current = false
               setPaused(false)
             }}
           >
             Restart
           </button>
-        </div>
-        <div className="text-center text-slate-300">
-          <p className="text-sm font-semibold text-emerald-300">
-            {PHASE_LABELS[summary.phase]}
-            {(summary.phase === 'FIRST_HALF' || summary.phase === 'SECOND_HALF') &&
-              ` · ${summary.clock}`}
-          </p>
+          <label className="flex items-center gap-1 text-sm text-slate-200">
+            <input
+              type="checkbox"
+              checked={zoomEnabled}
+              onChange={(e) => setZoomEnabled(e.target.checked)}
+            />
+            Camera zoom
+          </label>
           {summary.phase === 'PRE_MATCH' && (
-            <button
-              type="button"
-              className={buttonClass}
-              onClick={() => simulationRef.current.start()}
-            >
-              Start match
-            </button>
+            <div className="flex basis-full items-center justify-center gap-2">
+              <label className="text-sm text-slate-200" htmlFor="half-duration">
+                Half length
+              </label>
+              <select
+                id="half-duration"
+                className="rounded bg-slate-700 px-2 py-1 text-sm text-white"
+                value={halfSeconds}
+                onChange={(e) => {
+                  const seconds = Number(e.target.value)
+                  setHalfSeconds(seconds)
+                  simulationRef.current = createMatch(seconds)
+                }}
+              >
+                {HALF_DURATION_OPTIONS.map((seconds) => (
+                  <option key={seconds} value={seconds}>
+                    {seconds} s
+                  </option>
+                ))}
+              </select>
+              <button
+                type="button"
+                className={buttonClass}
+                onClick={() => simulationRef.current.start()}
+              >
+                Start match
+              </button>
+            </div>
           )}
           {summary.phase === 'HALF_TIME' && (
-            <button
-              type="button"
-              className={buttonClass}
-              onClick={() => simulationRef.current.startSecondHalf()}
-            >
-              Start second half
-            </button>
+            <div className="flex basis-full justify-center">
+              <button
+                type="button"
+                className={buttonClass}
+                onClick={() => simulationRef.current.startSecondHalf()}
+              >
+                Start second half
+              </button>
+            </div>
           )}
-          {summary.phase === 'FULL_TIME' && (
-            <p className="text-sm font-bold text-amber-300">Full-time: {summary.result}</p>
-          )}
-          <p className="text-2xl font-bold text-white" aria-label="Score">
-            {summary.scoreline}
-          </p>
-          {summary.stats && (
-            <StatsTable
-              teamNames={[home.shortName, away.shortName]}
-              stats={summary.stats}
-              title={STATS_TITLES[summary.phase]}
-            />
-          )}
-          {summary.goals.length > 0 && (
-            <p className="text-xs text-amber-300">Goals: {summary.goals.join('  ·  ')}</p>
-          )}
+        </div>
+        <div className="flex flex-col items-center text-slate-300">
+          <span className="min-h-5 text-sm font-semibold text-emerald-300">
+            {PHASE_LABELS[summary.phase]}
+            {isLive && ` · ${summary.clock}`}
+          </span>
+          <div
+            className="grid w-full grid-cols-[1fr_auto_1fr] items-baseline gap-3 text-2xl font-bold text-white"
+            aria-label="Score"
+          >
+            <span className="text-right">{summary.scoreline[0]}</span>
+            <span>-</span>
+            <span className="text-left">{summary.scoreline[1]}</span>
+          </div>
+          <span className="min-h-5 text-sm font-bold text-amber-300">
+            {summary.phase === 'FULL_TIME' && `Final Result: ${summary.result}`}
+          </span>
+          {summary.phase === 'FULL_TIME' && summary.result !== 'Draw' && <Confetti />}
         </div>
         <div className="min-h-0 flex-1">
-          <SoccerField getSnapshot={getSnapshot} />
+          <SoccerField getSnapshot={getSnapshot} zoomEnabled={zoomEnabled} />
         </div>
-      </div>
-      <div className="lg:w-72">
-        <TeamLineup
-          team={away}
-          formationName={FORMATIONS[away.formationId].name}
-          kickoffNote="Kicks off the second half"
-        />
-      </div>
+      </section>
+
+      <aside className="flex min-h-0 flex-col gap-2 rounded-lg bg-slate-800 p-3 text-slate-300">
+        <h2 className="text-lg font-semibold text-white">Match updates</h2>
+        {summary.goals.length > 0 && (
+          <p className="text-xs text-amber-300">Goals: {summary.goals.join('  ·  ')}</p>
+        )}
+        <ul className="min-h-0 flex-1 space-y-1 overflow-y-auto text-sm" aria-label="Match log">
+          {summary.log.length === 0 && <li className="text-slate-500">No events yet</li>}
+          {summary.log.map((entry) => (
+            <li key={entry.key}>
+              <span className="text-slate-500">{formatMatchTime(entry.timeSeconds)}</span>{' '}
+              {entry.text}
+            </li>
+          ))}
+        </ul>
+      </aside>
     </div>
   )
 }

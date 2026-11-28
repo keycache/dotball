@@ -26,21 +26,25 @@ function rows(a: TeamStats, b: TeamStats): [string, string, string][] {
 /** Side-by-side team statistics comparison. */
 export default function StatsTable({ teamNames, stats, title }: StatsTableProps) {
   return (
-    <table className="mx-auto text-xs text-slate-200" aria-label={title}>
-      <caption className="pb-1 text-sm font-semibold text-emerald-300">{title}</caption>
+    <table className="w-full text-base text-slate-200" aria-label={title}>
+      <caption className="pb-2 text-lg font-semibold text-emerald-300">{title}</caption>
       <thead>
         <tr>
-          <th className="px-3 text-right">{teamNames[0]}</th>
+          <th className="w-1/4 py-1 text-right">{teamNames[0]}</th>
           <th />
-          <th className="px-3 text-left">{teamNames[1]}</th>
+          <th className="w-1/4 py-1 text-left">{teamNames[1]}</th>
         </tr>
       </thead>
       <tbody>
         {rows(stats[0], stats[1]).map(([label, a, b]) => (
-          <tr key={label}>
-            <td className="px-3 text-right font-semibold text-white">{a}</td>
-            <td className="px-2 text-center text-slate-400">{label}</td>
-            <td className="px-3 text-left font-semibold text-white">{b}</td>
+          <tr key={label} className="border-t border-slate-700">
+            <td className="py-1.5 pr-2 text-right text-lg font-semibold text-white tabular-nums">
+              {a}
+            </td>
+            <td className="px-2 text-center text-sm text-slate-400">{label}</td>
+            <td className="py-1.5 pl-2 text-left text-lg font-semibold text-white tabular-nums">
+              {b}
+            </td>
           </tr>
         ))}
       </tbody>

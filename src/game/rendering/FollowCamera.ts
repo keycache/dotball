@@ -14,8 +14,8 @@ export const FOLLOW_CAMERA = {
   lookAheadSeconds: 0.35,
   maxLookAhead: 90,
   /** Larger values catch up faster; the approach is exponential so it never overshoots. */
-  followRate: 4,
-  zoomRate: 2.5,
+  followRate: 3,
+  zoomRate: 1.2,
 } as const
 
 interface Point {
@@ -44,6 +44,8 @@ export function clampCentre(centre: number, halfView: number, length: number): n
 export class FollowCamera {
   private centre: Point = { x: PITCH.length / 2, y: PITCH.width / 2 }
   private zoom: number = FOLLOW_CAMERA.minZoom
+  /** When false the camera eases back to the whole-pitch view and stays there. */
+  zoomEnabled = true
 
   get currentZoom(): number {
     return this.zoom
@@ -68,7 +70,7 @@ export class FollowCamera {
 
     this.centre.x += (ball.x + lookX - this.centre.x) * follow
     this.centre.y += (ball.y + lookY - this.centre.y) * follow
-    this.zoom += (zoomForCrowding(near) - this.zoom) * zoomBlend
+    this.zoom += ((this.zoomEnabled ? zoomForCrowding(near) : cfg.minZoom) - this.zoom) * zoomBlend
 
     const fit = fitPitchToViewport(viewportWidth, viewportHeight)
     if (fit.scale <= 0) return fit

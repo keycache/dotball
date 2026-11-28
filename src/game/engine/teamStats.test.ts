@@ -62,9 +62,9 @@ describe('team statistics in a simulated match', () => {
       startInPreMatch: true,
     })
     sim.start()
-    for (let i = 0; i < 60 * 6; i++) sim.step()
+    for (let i = 0; i < 60 * 12; i++) sim.step()
     sim.startSecondHalf()
-    for (let i = 0; i < 60 * 6; i++) sim.step()
+    for (let i = 0; i < 60 * 12; i++) sim.step()
     expect(sim.phase).toBe('FULL_TIME')
     const before = JSON.stringify(sim.teamStats())
     for (let i = 0; i < 120; i++) sim.step()

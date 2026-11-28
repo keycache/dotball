@@ -63,6 +63,13 @@ describe('FollowCamera', () => {
     expect(t.offsetY + -VIEW_PADDING * t.scale).toBeLessThanOrEqual(1e-6)
   })
 
+  it('stays on the whole pitch when zoom is disabled', () => {
+    const camera = new FollowCamera()
+    camera.zoomEnabled = false
+    settle(camera, { x: 500, y: 340 }, crowd(500, 340, 10))
+    expect(camera.currentZoom).toBe(FOLLOW_CAMERA.minZoom)
+  })
+
   it('handles an empty viewport', () => {
     expect(new FollowCamera().update(0.016, 0, 0, { x: 0, y: 0 }, []).scale).toBe(0)
   })

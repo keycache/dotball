@@ -6,9 +6,15 @@ import type { RenderSnapshot } from '../game/rendering/renderSnapshot'
 interface SoccerFieldProps {
   /** Called every animation frame; React does not re-render to update the canvas. */
   getSnapshot: () => RenderSnapshot
+  /** Dynamic zoom follows the ball; when false the whole pitch stays in view. */
+  zoomEnabled?: boolean
 }
 
-export default function SoccerField({ getSnapshot }: SoccerFieldProps) {
+export default function SoccerField({ getSnapshot, zoomEnabled = true }: SoccerFieldProps) {
+  const zoomEnabledRef = useRef(zoomEnabled)
+  useEffect(() => {
+    zoomEnabledRef.current = zoomEnabled
+  }, [zoomEnabled])
   const containerRef = useRef<HTMLDivElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const getSnapshotRef = useRef(getSnapshot)
@@ -50,6 +56,7 @@ export default function SoccerField({ getSnapshot }: SoccerFieldProps) {
       const dt = Math.min(0.1, (now - lastTime) / 1000)
       lastTime = now
       const snapshot = getSnapshotRef.current()
+      camera.zoomEnabled = zoomEnabledRef.current
       const transform = camera.update(dt, width, height, snapshot.ball, snapshot.players)
       renderFrame(ctx, { width, height, devicePixelRatio: dpr }, snapshot, transform)
       frame = requestAnimationFrame(loop)
