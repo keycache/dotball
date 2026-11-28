@@ -6,7 +6,7 @@ import type { RenderPlayer, RenderSnapshot } from './renderSnapshot'
 export function buildRenderSnapshot(
   teams: readonly TeamDefinition[],
   players: readonly PlayerState[],
-  ball: Pick<BallState, 'x' | 'y'>,
+  ball: Pick<BallState, 'x' | 'y'> & Partial<Pick<BallState, 'vx' | 'vy'>>,
 ): RenderSnapshot {
   const definitions = new Map(
     teams.flatMap((team) => team.players.map((player) => [player.id, { team, player }] as const)),
@@ -29,5 +29,8 @@ export function buildRenderSnapshot(
     }
   })
 
-  return { players: renderPlayers, ball: { x: ball.x, y: ball.y } }
+  return {
+    players: renderPlayers,
+    ball: { x: ball.x, y: ball.y, vx: ball.vx, vy: ball.vy },
+  }
 }

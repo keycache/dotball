@@ -12,5 +12,5 @@ export interface RenderPlayer {
 
 export interface RenderSnapshot {
   players: RenderPlayer[]
-  ball: { x: number; y: number }
+  ball: { x: number; y: number; vx?: number; vy?: number }
 }

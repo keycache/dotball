@@ -5,6 +5,8 @@ import type { RenderPlayer } from './renderSnapshot'
 export const PLAYER_RADIUS = 9
 const LABEL_FONT = '600 12px system-ui, -apple-system, "Segoe UI", sans-serif'
 const LABEL_HEIGHT = 14
+/** Only the players closest to the ball are named. */
+export const MAX_LABELS = 10
 
 /** Draws player dots in logical coordinates (view transform already applied). */
 export function drawPlayerDots(ctx: CanvasRenderingContext2D, players: RenderPlayer[]) {
@@ -57,6 +59,9 @@ export function drawPlayerLabels(
     })
   }
   // The nearest player is only known once every player has been measured.
+  // Cap the label count so a zoomed-out view never becomes a wall of names.
+  requests.sort((a, b) => b.priority - a.priority)
+  requests.length = Math.min(requests.length, MAX_LABELS)
   for (const request of requests) request.required = request.id === nearestId
 
   const placed = layoutLabels(requests, dots, dotRadius)

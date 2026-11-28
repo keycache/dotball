@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { FollowCamera } from '../game/rendering/FollowCamera'
 import { renderFrame } from '../game/rendering/renderFrame'
 import type { RenderSnapshot } from '../game/rendering/renderSnapshot'
 
@@ -42,8 +43,15 @@ export default function SoccerField({ getSnapshot }: SoccerFieldProps) {
     window.addEventListener('resize', resize)
 
     let frame = 0
-    const loop = () => {
-      renderFrame(ctx, { width, height, devicePixelRatio: dpr }, getSnapshotRef.current())
+    const camera = new FollowCamera()
+    let lastTime = performance.now()
+    const loop = (now: number) => {
+      // Clamped so a hidden tab does not make the camera jump.
+      const dt = Math.min(0.1, (now - lastTime) / 1000)
+      lastTime = now
+      const snapshot = getSnapshotRef.current()
+      const transform = camera.update(dt, width, height, snapshot.ball, snapshot.players)
+      renderFrame(ctx, { width, height, devicePixelRatio: dpr }, snapshot, transform)
       frame = requestAnimationFrame(loop)
     }
     frame = requestAnimationFrame(loop)
