@@ -1,0 +1,106 @@
+import { SIM } from '../config/constants'
+import { toPitchPosition, type PitchSide } from '../entities/Team'
+import { PITCH } from '../models/pitch'
+import {
+  FIELD_LENGTH,
+  FIELD_WIDTH,
+  type BallState,
+  type PlayerDefinition,
+  type PlayerPosition,
+  type PlayerState,
+  type Point,
+  type TeamDefinition,
+} from '../models/types'
+
+type Role = 'GK' | 'DEF' | 'MID' | 'FWD'
+
+export function roleOf(position: PlayerPosition): Role {
+  switch (position) {
+    case 'GK':
+      return 'GK'
+    case 'CB':
+    case 'LB':
+    case 'RB':
+      return 'DEF'
+    case 'DM':
+    case 'CM':
+    case 'AM':
+      return 'MID'
+    default:
+      return 'FWD'
+  }
+}
+
+/** Where a player wants to be given the ball: formation slot shifted toward the ball by role. */
+export function shapeTarget(definition: PlayerDefinition, side: PitchSide, ball: Point): Point {
+  const role = roleOf(definition.position)
+  const slot = toPitchPosition(definition.formationSlot, side)
+
+  if (role === 'GK') {
+    const goalLineX = side === 'LEFT' ? PITCH.boundary.x : PITCH.boundary.x + PITCH.boundary.width
+    const ballDepth = Math.abs(ball.x - goalLineX)
+    const depth = Math.min(SIM.goalkeeperMaxDepth, 20 + ballDepth * 0.08)
+    const lateral = Math.max(
+      -SIM.goalkeeperLateralRange,
+      Math.min(SIM.goalkeeperLateralRange, (ball.y - FIELD_WIDTH / 2) * 0.35),
+    )
+    return {
+      x: goalLineX + (side === 'LEFT' ? depth : -depth),
+      y: FIELD_WIDTH / 2 + lateral,
+    }
+  }
+
+  const x = slot.x + (ball.x - FIELD_LENGTH / 2) * SIM.shapeShiftX[role]
+  const y = slot.y + (ball.y - slot.y) * SIM.shapeShiftY[role]
+  return {
+    x: Math.min(FIELD_LENGTH - 20, Math.max(20, x)),
+    y: Math.min(FIELD_WIDTH - 20, Math.max(20, y)),
+  }
+}
+
+/**
+ * Decides each player's action and movement target. Only the nearest outfield player of each team
+ * contests the ball, the second nearest supports; everyone else holds team shape.
+ */
+export function decideTargets(
+  teams: readonly TeamDefinition[],
+  players: PlayerState[],
+  ball: BallState,
+  sides: Record<string, PitchSide>,
+  targets: Map<string, Point>,
+): void {
+  const definitions = new Map(teams.flatMap((t) => t.players.map((p) => [p.id, p] as const)))
+
+  for (const team of teams) {
+    const outfield = players
+      .filter((p) => p.teamId === team.id && definitions.get(p.playerId)!.position !== 'GK')
+      .sort(
+        (a, b) => Math.hypot(a.x - ball.x, a.y - ball.y) - Math.hypot(b.x - ball.x, b.y - ball.y),
+      )
+    const chaserId = outfield[0]?.playerId
+    const supporterId = outfield[1]?.playerId
+
+    for (const state of players.filter((p) => p.teamId === team.id)) {
+      const definition = definitions.get(state.playerId)!
+      const shape = shapeTarget(definition, sides[team.id], ball)
+
+      if (ball.mode === 'CONTROLLED' && ball.ownerPlayerId === state.playerId) {
+        state.action = 'CONTROL'
+        const hasBall = Math.hypot(state.x - ball.x, state.y - ball.y) <= SIM.ballPickupRadius
+        targets.set(state.playerId, hasBall ? { x: state.x, y: state.y } : { x: ball.x, y: ball.y })
+      } else if (state.playerId === chaserId) {
+        state.action = 'CHASE'
+        targets.set(state.playerId, { x: ball.x, y: ball.y })
+      } else if (state.playerId === supporterId) {
+        state.action = 'SUPPORT'
+        targets.set(state.playerId, {
+          x: (shape.x + ball.x) / 2,
+          y: (shape.y + ball.y) / 2,
+        })
+      } else {
+        state.action = 'POSITION'
+        targets.set(state.playerId, shape)
+      }
+    }
+  }
+}
