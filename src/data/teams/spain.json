@@ -1,0 +1,100 @@
+{
+  "id": "esp",
+  "country": "Spain",
+  "shortName": "ESP",
+  "primaryColor": "#c8102e",
+  "secondaryColor": "#ffc400",
+  "goalkeeperColor": "#a3e635",
+  "formationId": "4-2-3-1",
+  "notes": "Ratings are approximate gameplay values for this toy simulation. They are not official FIFA/EA ratings or live statistics.",
+  "players": [
+    {
+      "id": "esp-simon-u",
+      "firstName": "Unai",
+      "lastName": "Simón",
+      "position": "GK",
+      "rating": 85,
+      "slot": "GK"
+    },
+    {
+      "id": "esp-cucurella-m",
+      "firstName": "Marc",
+      "lastName": "Cucurella",
+      "position": "LB",
+      "rating": 80,
+      "slot": "LB"
+    },
+    {
+      "id": "esp-laporte-a",
+      "firstName": "Aymeric",
+      "lastName": "Laporte",
+      "position": "CB",
+      "rating": 82,
+      "slot": "LCB"
+    },
+    {
+      "id": "esp-le-normand-r",
+      "firstName": "Robin",
+      "lastName": "Le Normand",
+      "position": "CB",
+      "rating": 80,
+      "slot": "RCB"
+    },
+    {
+      "id": "esp-carvajal-d",
+      "firstName": "Daniel",
+      "lastName": "Carvajal",
+      "position": "RB",
+      "rating": 84,
+      "slot": "RB"
+    },
+    {
+      "id": "esp-hernandez-r",
+      "firstName": "Rodrigo",
+      "lastName": "Hernández",
+      "position": "DM",
+      "rating": 92,
+      "slot": "LDM"
+    },
+    {
+      "id": "esp-zubimendi-m",
+      "firstName": "Martín",
+      "lastName": "Zubimendi",
+      "position": "DM",
+      "rating": 80,
+      "slot": "RDM"
+    },
+    {
+      "id": "esp-williams-n",
+      "firstName": "Nicholas",
+      "lastName": "Williams",
+      "position": "LW",
+      "rating": 84,
+      "slot": "LW"
+    },
+    {
+      "id": "esp-gonzalez-p",
+      "firstName": "Pedro",
+      "lastName": "González",
+      "position": "AM",
+      "rating": 87,
+      "slot": "AM"
+    },
+    {
+      "id": "esp-yamal-l",
+      "firstName": "Lamine",
+      "lastName": "Yamal",
+      "position": "RW",
+      "rating": 88,
+      "slot": "RW"
+    },
+    {
+      "id": "esp-morata-a",
+      "firstName": "Álvaro",
+      "lastName": "Morata",
+      "position": "ST",
+      "rating": 80,
+      "slot": "ST"
+    }
+  ]
+}

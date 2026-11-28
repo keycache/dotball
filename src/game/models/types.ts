@@ -10,16 +10,35 @@ export interface Point {
 
 export type PlayerPosition = 'GK' | 'CB' | 'LB' | 'RB' | 'DM' | 'CM' | 'AM' | 'LW' | 'RW' | 'ST'
 
+export const PLAYER_POSITIONS: readonly PlayerPosition[] = [
+  'GK',
+  'CB',
+  'LB',
+  'RB',
+  'DM',
+  'CM',
+  'AM',
+  'LW',
+  'RW',
+  'ST',
+]
+
 export type PlayerAction =
   'POSITION' | 'CHASE' | 'CONTROL' | 'PASS' | 'SHOOT' | 'TACKLE' | 'INTERCEPT' | 'SUPPORT'
 
 export interface PlayerDefinition {
   id: string
+  /** Full display name, e.g. "Lionel Messi" */
   name: string
+  firstName: string
+  lastName: string
   position: PlayerPosition
   /** 1..100, approximate gameplay rating */
   rating: number
-  /** normalized 0..1 */
+  /**
+   * Normalized 0..1, relative to the team's attacking direction:
+   * x = 0 own goal line -> 1 opponent goal line, y = 0 the team's left touchline -> 1 its right.
+   */
   formationSlot: Point
 }
 
@@ -42,6 +61,8 @@ export interface TeamDefinition {
   shortName: string
   primaryColor: string
   secondaryColor: string
+  /** Contrasting outfit colour for the goalkeeper */
+  goalkeeperColor: string
   formationId: string
   /** exactly 11 */
   players: PlayerDefinition[]

@@ -1,0 +1,100 @@
+{
+  "id": "arg",
+  "country": "Argentina",
+  "shortName": "ARG",
+  "primaryColor": "#75aadb",
+  "secondaryColor": "#ffffff",
+  "goalkeeperColor": "#f59e0b",
+  "formationId": "4-3-3",
+  "notes": "Ratings are approximate gameplay values for this toy simulation. They are not official FIFA/EA ratings or live statistics.",
+  "players": [
+    {
+      "id": "arg-martinez-e",
+      "firstName": "Emiliano",
+      "lastName": "Martínez",
+      "position": "GK",
+      "rating": 88,
+      "slot": "GK"
+    },
+    {
+      "id": "arg-tagliafico-n",
+      "firstName": "Nicolás",
+      "lastName": "Tagliafico",
+      "position": "LB",
+      "rating": 76,
+      "slot": "LB"
+    },
+    {
+      "id": "arg-romero-c",
+      "firstName": "Cristian",
+      "lastName": "Romero",
+      "position": "CB",
+      "rating": 84,
+      "slot": "LCB"
+    },
+    {
+      "id": "arg-otamendi-n",
+      "firstName": "Nicolás",
+      "lastName": "Otamendi",
+      "position": "CB",
+      "rating": 78,
+      "slot": "RCB"
+    },
+    {
+      "id": "arg-molina-n",
+      "firstName": "Nahuel",
+      "lastName": "Molina",
+      "position": "RB",
+      "rating": 79,
+      "slot": "RB"
+    },
+    {
+      "id": "arg-mac-allister-a",
+      "firstName": "Alexis",
+      "lastName": "Mac Allister",
+      "position": "CM",
+      "rating": 85,
+      "slot": "LCM"
+    },
+    {
+      "id": "arg-fernandez-e",
+      "firstName": "Enzo",
+      "lastName": "Fernández",
+      "position": "DM",
+      "rating": 84,
+      "slot": "DM"
+    },
+    {
+      "id": "arg-de-paul-r",
+      "firstName": "Rodrigo",
+      "lastName": "De Paul",
+      "position": "CM",
+      "rating": 82,
+      "slot": "RCM"
+    },
+    {
+      "id": "arg-alvarez-j",
+      "firstName": "Julián",
+      "lastName": "Álvarez",
+      "position": "LW",
+      "rating": 84,
+      "slot": "LW"
+    },
+    {
+      "id": "arg-martinez-l",
+      "firstName": "Lautaro",
+      "lastName": "Martínez",
+      "position": "ST",
+      "rating": 87,
+      "slot": "ST"
+    },
+    {
+      "id": "arg-messi-l",
+      "firstName": "Lionel",
+      "lastName": "Messi",
+      "position": "RW",
+      "rating": 93,
+      "slot": "RW"
+    }
+  ]
+}
