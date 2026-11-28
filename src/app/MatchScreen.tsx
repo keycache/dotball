@@ -14,17 +14,23 @@ import { buildEventLog, formatMatchTime, type EventLogEntry } from '../game/engi
 import { createRandom } from '../game/engine/random'
 import type { TeamStats } from '../game/engine/matchEvents'
 import { Simulation, type MatchPhase } from '../game/engine/Simulation'
-import { MATCH } from '../game/config/constants'
 import { resolveMatchKits } from '../game/rendering/matchKits'
 
+interface ScoreSide {
+  name: string
+  goals: number | undefined
+}
+
 interface MatchSummary {
-  scoreline: [string, string]
+  scoreline: [ScoreSide, ScoreSide]
   stats: [TeamStats, TeamStats] | undefined
   goals: string[]
   log: EventLogEntry[]
   phase: MatchPhase
   clock: string
   result: string
+  /** Team id of the winner once the match is over (undefined for a draw). */
+  winnerId?: string
   /** Shootout tally and per-team kick record, present once a shootout has started. */
   shootoutScore?: [number, number]
   shootoutRecord?: [string, string]
@@ -32,7 +38,6 @@ interface MatchSummary {
 
 type BottomTab = 'updates' | 'stats'
 
-const HALF_DURATION_OPTIONS = [15, 30, 60, 90, 120] as const
 const LOG_LIMIT = 40
 
 const PHASE_LABELS: Record<MatchPhase, string> = {
@@ -62,7 +67,10 @@ const STATS_TITLES: Record<MatchPhase, string> = {
 }
 
 const EMPTY_SUMMARY: MatchSummary = {
-  scoreline: ['', ''],
+  scoreline: [
+    { name: '', goals: undefined },
+    { name: '', goals: undefined },
+  ],
   stats: undefined,
   goals: [],
   log: [],
@@ -123,13 +131,14 @@ function summarise(simulation: Simulation, teams: MatchTeams): MatchSummary {
     phase: simulation.phase,
     clock: formatMatchTime(simulation.remainingSeconds),
     result: simulation.phase === 'FULL_TIME' ? describeResult(simulation, teams) : '',
+    winnerId: simulation.phase === 'FULL_TIME' ? simulation.winnerId : undefined,
     shootoutRecord: shootoutRecord(simulation, teams),
     shootoutScore: simulation.penaltyShootout
       ? [simulation.shootoutScore(teams[0].id), simulation.shootoutScore(teams[1].id)]
       : undefined,
     scoreline: [
-      `${teams[0].shortName} ${simulation.score(teams[0].id)}`,
-      `${simulation.score(teams[1].id)} ${teams[1].shortName}`,
+      { name: teams[0].shortName, goals: simulation.score(teams[0].id) },
+      { name: teams[1].shortName, goals: simulation.score(teams[1].id) },
     ],
     stats: simulation.teamStats(),
     log: buildEventLog(events, nameOf, LOG_LIMIT),
@@ -146,8 +155,8 @@ export interface MatchPlayerProps {
   teams: MatchTeams
   /** A knockout match: a tie goes to extra time and a penalty shootout. */
   requireWinner?: boolean
-  /** Fixed half length; when set the half-length picker and Restart are hidden. */
-  fixedHalfSeconds?: number
+  /** Length of each half in real seconds. */
+  halfSeconds: number
   /** Stage heading, e.g. "Group B, Matchday 2". */
   heading?: string
   /** Extra line under the heading, e.g. the bracket position. */
@@ -156,8 +165,6 @@ export interface MatchPlayerProps {
   destination?: string
   /** Confetti intensity when a team wins. */
   celebration?: ConfettiLevel
-  /** Show buttons that instantly play to the end of the half or of the match. */
-  fastForward?: boolean
   /** Called once, when the full-time hold ends or is skipped. */
   onFinished: (simulation: Simulation) => void
 }
@@ -170,6 +177,7 @@ export default function MatchScreen() {
   return (
     <MatchPlayer
       teams={teams}
+      halfSeconds={flow.halfSeconds}
       onFinished={(simulation) => {
         flow.finishMatch({
           teams: [teams[0], teams[1]],
@@ -187,19 +195,15 @@ export default function MatchScreen() {
 export function MatchPlayer({
   teams,
   requireWinner = false,
-  fixedHalfSeconds,
+  halfSeconds,
   heading,
   subheading,
   destination,
   celebration,
-  fastForward = false,
   onFinished,
 }: MatchPlayerProps) {
   const [home, away] = teams
   const kits = useMemo(() => resolveMatchKits(teams), [teams])
-  const [halfSeconds, setHalfSeconds] = useState<number>(
-    fixedHalfSeconds ?? MATCH.halfDurationSeconds,
-  )
   const [zoomEnabled, setZoomEnabled] = useState(false)
   const [tab, setTab] = useState<BottomTab>('updates')
   const simulationRef = useRef<Simulation>(createMatch(teams, halfSeconds, requireWinner))
@@ -251,6 +255,10 @@ export function MatchPlayer({
   }
   const buttonClass =
     'rounded bg-slate-700 px-3 py-2 text-sm text-white hover:bg-slate-600 disabled:opacity-40'
+  const nameClass = (teamId: string) =>
+    `rounded px-2 text-lg tracking-wide ${
+      summary.winnerId === teamId ? 'bg-yellow-400 text-black' : 'text-slate-300'
+    }`
   const tabClass = (active: boolean) =>
     `flex-1 rounded px-2 py-2 text-sm ${active ? 'bg-slate-600 text-white' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'}`
   const isLive =
@@ -279,40 +287,22 @@ export function MatchPlayer({
         >
           {summary.phase === 'PRE_MATCH' ? 'Start match' : paused ? 'Resume' : 'Pause'}
         </button>
-        {fastForward && (
-          <>
-            <button
-              type="button"
-              className={buttonClass}
-              disabled={!isLive}
-              onClick={() => fastForwardTo('period')}
-            >
-              Skip to end of half
-            </button>
-            <button
-              type="button"
-              className={buttonClass}
-              disabled={!isLive}
-              onClick={() => fastForwardTo('match')}
-            >
-              Skip to full time
-            </button>
-          </>
-        )}
-        {fixedHalfSeconds === undefined && (
-          <button
-            type="button"
-            className={buttonClass}
-            onClick={() => {
-              simulationRef.current = createMatch(teams, halfSeconds, requireWinner)
-              pausedRef.current = false
-              setPaused(false)
-              refreshSummary()
-            }}
-          >
-            Restart
-          </button>
-        )}
+        <button
+          type="button"
+          className={buttonClass}
+          disabled={!isLive}
+          onClick={() => fastForwardTo('period')}
+        >
+          Skip to end of half
+        </button>
+        <button
+          type="button"
+          className={buttonClass}
+          disabled={!isLive}
+          onClick={() => fastForwardTo('match')}
+        >
+          Skip to full time
+        </button>
         <label className="flex items-center gap-1 text-sm text-slate-200">
           <input
             type="checkbox"
@@ -324,32 +314,6 @@ export function MatchPlayer({
       </div>
 
       <div className="flex flex-col items-center gap-1 text-slate-300">
-        <div className="flex items-center justify-center gap-2">
-          {fixedHalfSeconds === undefined && (
-            <>
-              <label className="text-sm text-slate-200" htmlFor="half-duration">
-                Half length
-              </label>
-              <select
-                id="half-duration"
-                className="rounded bg-slate-700 px-2 py-2 text-sm text-white disabled:opacity-40"
-                disabled={summary.phase !== 'PRE_MATCH'}
-                value={halfSeconds}
-                onChange={(e) => {
-                  const seconds = Number(e.target.value)
-                  setHalfSeconds(seconds)
-                  simulationRef.current = createMatch(teams, seconds, requireWinner)
-                }}
-              >
-                {HALF_DURATION_OPTIONS.map((seconds) => (
-                  <option key={seconds} value={seconds}>
-                    {seconds} s
-                  </option>
-                ))}
-              </select>
-            </>
-          )}
-        </div>
         {heading && (
           <div className="text-center">
             <h1 className="text-lg font-bold text-white">{heading}</h1>
@@ -361,16 +325,20 @@ export function MatchPlayer({
           {isLive && ` · ${summary.clock}`}
         </span>
         <div
-          className="grid w-full grid-cols-[1fr_auto_1fr] items-baseline gap-3 text-2xl font-bold text-white"
+          className="grid w-full grid-cols-[1fr_auto_1fr] items-center gap-3 text-2xl font-bold text-white"
           aria-label="Score"
         >
           <span className="flex items-center justify-end gap-2">
             <KitDot team={kits[0]} />
-            {summary.scoreline[0]}
+            <span className={nameClass(teams[0].id)}>{summary.scoreline[0].name}</span>
           </span>
-          <span>-</span>
+          <span className="flex items-center gap-2 rounded-lg bg-slate-800 px-4 py-1 font-mono text-3xl tabular-nums ring-1 ring-slate-600">
+            <span className="min-w-6 text-center">{summary.scoreline[0].goals}</span>
+            <span className="text-slate-500">:</span>
+            <span className="min-w-6 text-center">{summary.scoreline[1].goals}</span>
+          </span>
           <span className="flex items-center justify-start gap-2">
-            {summary.scoreline[1]}
+            <span className={nameClass(teams[1].id)}>{summary.scoreline[1].name}</span>
             <KitDot team={kits[1]} />
           </span>
         </div>
@@ -394,9 +362,7 @@ export function MatchPlayer({
         <div className="flex min-h-10 flex-wrap items-center justify-center gap-x-4 gap-y-1">
           {summary.phase === 'FULL_TIME' && (
             <>
-              <span className="text-sm font-bold text-amber-300">
-                Final Result: {summary.result}
-              </span>
+              <span className="sr-only">Final Result: {summary.result}</span>
               <FullTimeHold destination={destination} onDone={finish} />
             </>
           )}

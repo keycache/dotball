@@ -89,7 +89,7 @@ describe('TournamentStore', () => {
     expect(store.active).toBeUndefined()
     const reloaded = new TournamentStore(storage)
     expect(reloaded.history.map((t) => t.id)).toEqual([5, 4, 3, 2, 1].map((i) => all[i].id))
-    expect(reloaded.history[0]).toEqual(all[5])
+    expect(reloaded.history[0]).toEqual({ ...all[5], completedAt: expect.any(Number) })
   })
 
   it('restart clears only the active tournament; clear history clears only completed ones', () => {

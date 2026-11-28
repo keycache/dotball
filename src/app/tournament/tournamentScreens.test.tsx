@@ -44,12 +44,24 @@ describe('tournament start and hub', () => {
     expect(screen.queryByRole('status')).not.toBeInTheDocument()
   })
 
+  it('opens the same match report from the hub for a played match', async () => {
+    renderApp('/tournament/new')
+    fireEvent.change(screen.getByLabelText('Half length'), { target: { value: '30' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Start tournament' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Auto-simulate this match' }))
+    fireEvent.click(await screen.findByRole('link', { name: /^Match report/ }))
+    expect(screen.getByLabelText('Final score')).toBeInTheDocument()
+    expect(screen.getByRole('tab', { name: 'Possession timeline' })).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('link', { name: 'Continue' }))
+    expect(screen.getByText(/Next match · Group A, Matchday 1/)).toBeInTheDocument()
+  }, 20000)
+
   it('opens the next fixture on the match page and saves nothing when it is left early', () => {
     const first = renderApp('/tournament/new')
     fireEvent.click(screen.getByRole('button', { name: 'Start tournament' }))
     fireEvent.click(screen.getByRole('button', { name: 'Play next match' }))
     expect(screen.getByRole('heading', { name: 'Group A, Matchday 1' })).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Restart' })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Skip to full time' })).toBeInTheDocument()
     expect(screen.queryByLabelText('Half length')).not.toBeInTheDocument()
     first.unmount()
 
@@ -62,6 +74,10 @@ describe('tournament start and hub', () => {
     renderApp('/')
     expect(screen.getByRole('link', { name: 'Quick match' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Tournament' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'History' })).toHaveAttribute(
+      'href',
+      '/tournament/history',
+    )
   })
 
   it('sends the champion screen to the hub flow while no tournament has finished', () => {
@@ -85,5 +101,33 @@ describe('tournament start and hub', () => {
     expect(screen.getByText(/are the champions!/)).toBeInTheDocument()
     expect(screen.getByRole('region', { name: 'Knockout results' })).toBeInTheDocument()
     expect(screen.getByTestId('confetti')).toHaveAttribute('data-level', 'champion')
+  }, 60000)
+
+  it('lists a finished tournament in history, opens its match report and clears history', async () => {
+    const first = renderApp('/tournament/new')
+    fireEvent.change(screen.getByLabelText('Half length'), { target: { value: '30' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Start tournament' }))
+    for (let round = 0; round < 6; round++) {
+      fireEvent.click(await screen.findByRole('button', { name: 'Auto-simulate round' }))
+      await waitFor(() => expect(screen.queryByRole('status')).not.toBeInTheDocument(), {
+        timeout: 20000,
+      })
+    }
+    first.unmount()
+
+    const second = renderApp('/tournament/history')
+    expect(screen.getByText(/^Champion:/)).toBeInTheDocument()
+    expect(screen.getByText(/^Final:/)).toBeInTheDocument()
+    expect(screen.getByLabelText('Storage usage')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('link', { name: 'View tournament' }))
+    fireEvent.click(screen.getByRole('tab', { name: 'Bracket' }))
+    fireEvent.click(screen.getAllByRole('link', { name: /^Match report/ })[0])
+    expect(screen.getByRole('link', { name: 'Back to tournament' })).toBeInTheDocument()
+    second.unmount()
+
+    renderApp('/tournament/history')
+    window.confirm = () => true
+    fireEvent.click(screen.getByRole('button', { name: 'Clear history' }))
+    expect(screen.getByText('No completed tournaments yet.')).toBeInTheDocument()
   }, 60000)
 })

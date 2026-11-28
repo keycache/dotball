@@ -16,6 +16,8 @@ export interface MatchResult {
   /** Absent only for a drawn group match. */
   winnerId?: string
   events: MatchEvent[]
+  /** Seconds of controlled-ball time per 5-second bucket, [first team, second team]. */
+  possession?: [number, number][]
 }
 
 export interface Fixture {
@@ -36,6 +38,8 @@ export interface Tournament {
   /** Fixed random key per team, so the last tie-break is stable across recalculation. */
   tiebreak: Record<string, number>
   championId?: string
+  /** When the final was played (ms since epoch); set as the tournament moves to history. */
+  completedAt?: number
 }
 
 export interface TableRow {
@@ -289,6 +293,18 @@ export function bracketPosition(fixture: Fixture): string | undefined {
     default:
       return undefined
   }
+}
+
+/** "2 – 1", with "(pens 4–3)" or "(a.e.t.)" when the match needed more than normal time. */
+export function describeScore(result: MatchResult): string {
+  const note = scoreNote(result)
+  return `${result.score[0]} – ${result.score[1]}${note ? ` (${note})` : ''}`
+}
+
+/** "pens 4–3" or "a.e.t." when the match needed more than normal time, otherwise undefined. */
+export function scoreNote(result: MatchResult): string | undefined {
+  if (result.shootout) return `pens ${result.shootout[0]}–${result.shootout[1]}`
+  return result.wentToExtraTime ? 'a.e.t.' : undefined
 }
 
 export interface TopScorer {

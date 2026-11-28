@@ -7,9 +7,11 @@ export default function FlowProvider({ children }: { children: ReactNode }) {
   const api = useMemo<FlowApi>(
     () => ({
       ...state,
-      // Changing teams invalidates any later step.
-      selectTeams: (teamIds) => setState({ ...INITIAL_FLOW, teamIds }),
+      // Changing teams invalidates any later step, but the chosen half length is kept.
+      selectTeams: (teamIds) =>
+        setState((s) => ({ ...INITIAL_FLOW, teamIds, halfSeconds: s.halfSeconds })),
       confirmLineups: (lineups) => setState((s) => ({ ...s, lineups })),
+      setHalfSeconds: (halfSeconds) => setState((s) => ({ ...s, halfSeconds })),
       finishMatch: (matchResult) => setState((s) => ({ ...s, matchResult })),
       playAgain: () => setState((s) => ({ ...s, matchResult: undefined })),
       reset: () => setState(INITIAL_FLOW),

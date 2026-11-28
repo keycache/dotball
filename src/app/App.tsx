@@ -8,6 +8,8 @@ import StartScreen from './screens/StartScreen'
 import TeamSelectScreen from './screens/TeamSelectScreen'
 import NewTournamentScreen from './tournament/NewTournamentScreen'
 import TournamentHistoryScreen from './tournament/TournamentHistoryScreen'
+import TournamentHistoryDetailScreen from './tournament/TournamentHistoryDetailScreen'
+import TournamentMatchReportScreen from './tournament/TournamentMatchReportScreen'
 import ChampionScreen from './tournament/ChampionScreen'
 import TournamentHubScreen from './tournament/TournamentHubScreen'
 import TournamentMatchScreen from './tournament/TournamentMatchScreen'
@@ -60,6 +62,12 @@ export default function App() {
             <Route path="/tournament/match" element={<TournamentMatchScreen />} />
             <Route path="/tournament/new" element={<NewTournamentScreen />} />
             <Route path="/tournament/history" element={<TournamentHistoryScreen />} />
+            <Route path="/tournament/history/:id" element={<TournamentHistoryDetailScreen />} />
+            <Route
+              path="/tournament/history/:id/match/:fixtureId"
+              element={<TournamentMatchReportScreen />}
+            />
+            <Route path="/tournament/report/:fixtureId" element={<TournamentMatchReportScreen />} />
             <Route path="/tournament/champion" element={<ChampionScreen />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>

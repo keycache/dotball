@@ -71,7 +71,12 @@ export default function ChampionScreen() {
         )}
       </section>
 
-      <div className="flex gap-2">
+      <div className="flex flex-wrap gap-2">
+        {final && (
+          <Link to={`/tournament/history/${tournament.id}/match/${final.id}`} className={button}>
+            Final match report
+          </Link>
+        )}
         <Link to="/tournament/new" className={button}>
           New tournament
         </Link>

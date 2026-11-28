@@ -115,15 +115,18 @@ describe('match screen layout', () => {
     expect(screen.getByRole('list', { name: 'Match log' })).toBeInTheDocument()
   })
 
-  it('combines start and pause in one button and locks the half length once started', async () => {
+  it('combines start, pause and resume in one button and offers the same skip buttons', async () => {
     renderMatch()
     const start = screen.getByRole('button', { name: 'Start match' })
     expect(start).toBeEnabled()
+    expect(screen.getByRole('button', { name: 'Skip to end of half' })).toBeDisabled()
+    expect(screen.queryByLabelText('Half length')).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Restart' })).not.toBeInTheDocument()
     fireEvent.click(start)
     const pause = await screen.findByRole('button', { name: 'Pause' })
+    expect(screen.getByRole('button', { name: 'Skip to full time' })).toBeEnabled()
     fireEvent.click(pause)
     expect(screen.getByRole('button', { name: 'Resume' })).toBeInTheDocument()
-    expect(screen.getByLabelText('Half length')).toBeDisabled()
   })
 })
 
@@ -203,8 +206,11 @@ describe('results screen', () => {
     )
     expect(await screen.findByLabelText('Final score')).toBeInTheDocument()
     expect(screen.getByLabelText('Shot map')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('tab', { name: 'Possession timeline' }))
     expect(screen.getByLabelText('Possession timeline')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('tab', { name: 'Players' }))
     expect(screen.getByRole('table', { name: 'Player statistics' })).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('tab', { name: 'Ratings vs performance' }))
     expect(screen.getByRole('table', { name: 'Ratings versus performance' })).toBeInTheDocument()
     expect(screen.getByText(/Player of the match/)).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Play again' })).toBeInTheDocument()

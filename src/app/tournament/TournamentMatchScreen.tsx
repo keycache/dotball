@@ -24,18 +24,17 @@ export default function TournamentMatchScreen() {
       key={fixture.id}
       teams={teams}
       requireWinner={fixture.stage !== 'GROUP'}
-      fixedHalfSeconds={active.halfDurationSeconds}
+      halfSeconds={active.halfDurationSeconds}
       heading={fixtureLabel(fixture)}
       subheading={bracketPosition(fixture)}
       destination={fixture.stage === 'FINAL' ? 'champion' : 'tournament'}
       celebration={confettiLevelForStage(fixture.stage)}
-      fastForward
       onFinished={(simulation) => {
         if (savedRef.current) return
         savedRef.current = true
         recordResult(fixture.id, resultFromSimulation(simulation, teams))
         if (fixture.stage === 'FINAL') setFinalPlayed(true)
-        else navigate('/tournament')
+        else navigate(`/tournament/report/${fixture.id}`)
       }}
     />
   )

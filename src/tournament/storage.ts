@@ -93,6 +93,26 @@ export function serialise(active: Tournament | undefined, history: readonly Tour
   })
 }
 
+/** Browsers typically allow about 5 million characters per origin in localStorage. */
+export const STORAGE_LIMIT_CHARS = 5_000_000
+export const STORAGE_WARNING_FRACTION = 0.8
+
+export interface StorageUsage {
+  chars: number
+  fraction: number
+  nearLimit: boolean
+}
+
+/** Approximate share of the localStorage quota used by the saved tournaments. */
+export function storageUsage(
+  active: Tournament | undefined,
+  history: readonly Tournament[],
+): StorageUsage {
+  const chars = serialise(active, history).length
+  const fraction = chars / STORAGE_LIMIT_CHARS
+  return { chars, fraction, nearLimit: fraction >= STORAGE_WARNING_FRACTION }
+}
+
 interface Parsed {
   active?: Tournament
   history: Tournament[]
@@ -175,7 +195,8 @@ export class TournamentStore {
   /** Saves progress; a tournament with a champion moves to history and ends the active one. */
   saveActive(tournament: Tournament): void {
     if (tournament.championId) {
-      this.history = [tournament, ...this.history.filter((t) => t.id !== tournament.id)].slice(
+      const finished = { ...tournament, completedAt: tournament.completedAt ?? Date.now() }
+      this.history = [finished, ...this.history.filter((t) => t.id !== tournament.id)].slice(
         0,
         HISTORY_LIMIT,
       )

@@ -1,6 +1,7 @@
 import { createContext } from 'react'
 import type { MatchEvent, TeamStats } from '../../game/engine/matchEvents'
 import type { TeamDefinition } from '../../game/models/types'
+import { DEFAULT_HALF_SECONDS } from './halfDurations'
 
 /** Everything the results screen needs from a finished match. */
 export interface MatchResult {
@@ -18,11 +19,14 @@ export interface FlowState {
   lineups: [TeamDefinition, TeamDefinition] | undefined
   /** Set when a match reaches full-time. */
   matchResult: MatchResult | undefined
+  /** Length of each half in real seconds, chosen on the line ups screen. */
+  halfSeconds: number
 }
 
 export interface FlowApi extends FlowState {
   selectTeams: (teamIds: [string, string]) => void
   confirmLineups: (lineups: [TeamDefinition, TeamDefinition]) => void
+  setHalfSeconds: (seconds: number) => void
   finishMatch: (result: MatchResult) => void
   /** Keeps the teams and line ups but allows a new match to be played. */
   playAgain: () => void
@@ -34,6 +38,7 @@ export const INITIAL_FLOW: FlowState = {
   teamIds: undefined,
   lineups: undefined,
   matchResult: undefined,
+  halfSeconds: DEFAULT_HALF_SECONDS,
 }
 
 export const FlowContext = createContext<FlowApi | undefined>(undefined)

@@ -4,6 +4,8 @@ interface StatsTableProps {
   teamNames: readonly [string, string]
   stats: readonly [TeamStats, TeamStats]
   title: string
+  /** Leave out the possession row when it was not recorded. */
+  hidePossession?: boolean
 }
 
 function rows(a: TeamStats, b: TeamStats): [string, string, string][] {
@@ -24,7 +26,7 @@ function rows(a: TeamStats, b: TeamStats): [string, string, string][] {
 }
 
 /** Side-by-side team statistics comparison. */
-export default function StatsTable({ teamNames, stats, title }: StatsTableProps) {
+export default function StatsTable({ teamNames, stats, title, hidePossession }: StatsTableProps) {
   return (
     <table className="w-full text-base text-slate-200" aria-label={title}>
       <caption className="pb-2 text-lg font-semibold text-emerald-300">{title}</caption>
@@ -36,17 +38,19 @@ export default function StatsTable({ teamNames, stats, title }: StatsTableProps)
         </tr>
       </thead>
       <tbody>
-        {rows(stats[0], stats[1]).map(([label, a, b]) => (
-          <tr key={label} className="border-t border-slate-700">
-            <td className="py-1.5 pr-2 text-right text-lg font-semibold text-white tabular-nums">
-              {a}
-            </td>
-            <td className="px-2 text-center text-sm text-slate-400">{label}</td>
-            <td className="py-1.5 pl-2 text-left text-lg font-semibold text-white tabular-nums">
-              {b}
-            </td>
-          </tr>
-        ))}
+        {rows(stats[0], stats[1])
+          .filter(([label]) => !(hidePossession && label === 'Possession'))
+          .map(([label, a, b]) => (
+            <tr key={label} className="border-t border-slate-700">
+              <td className="py-1.5 pr-2 text-right text-lg font-semibold text-white tabular-nums">
+                {a}
+              </td>
+              <td className="px-2 text-center text-sm text-slate-400">{label}</td>
+              <td className="py-1.5 pl-2 text-left text-lg font-semibold text-white tabular-nums">
+                {b}
+              </td>
+            </tr>
+          ))}
       </tbody>
     </table>
   )

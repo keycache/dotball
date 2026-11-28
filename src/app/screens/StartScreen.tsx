@@ -21,6 +21,9 @@ export default function StartScreen() {
         >
           {active ? 'Continue tournament' : 'Tournament'}
         </Link>
+        <Link to="/tournament/history" className={`${big} bg-slate-600 hover:bg-slate-500`}>
+          History
+        </Link>
       </div>
     </section>
   )

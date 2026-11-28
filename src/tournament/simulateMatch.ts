@@ -17,6 +17,10 @@ export function resultFromSimulation(
     shootout: sim.penaltyShootout ? [sim.shootoutScore(a.id), sim.shootoutScore(b.id)] : undefined,
     winnerId: sim.winnerId,
     events: [...sim.events],
+    possession: sim.possessionBuckets.map((bucket) => [
+      Math.round((bucket[a.id] ?? 0) * 10) / 10,
+      Math.round((bucket[b.id] ?? 0) * 10) / 10,
+    ]),
   }
 }
 

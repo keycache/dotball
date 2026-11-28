@@ -5,6 +5,7 @@ import { averageAttributes, buildLineup } from '../../data/buildLineup'
 import { findTeam, FORMATIONS } from '../../data/loadTeams'
 import type { TeamDefinition } from '../../game/models/types'
 import { useFlow } from '../flow/useFlow'
+import { HALF_DURATION_OPTIONS } from '../flow/halfDurations'
 
 type Lineups = [TeamDefinition, TeamDefinition]
 
@@ -31,6 +32,20 @@ export default function LineupsScreen() {
   return (
     <section className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-4 p-4">
       <h1 className="text-2xl font-bold text-white">Line ups</h1>
+      <label className="flex items-center gap-2 text-sm text-slate-200">
+        Half length
+        <select
+          className="rounded bg-slate-700 px-2 py-2 text-white"
+          value={flow.halfSeconds}
+          onChange={(e) => flow.setHalfSeconds(Number(e.target.value))}
+        >
+          {HALF_DURATION_OPTIONS.map((seconds) => (
+            <option key={seconds} value={seconds}>
+              {seconds} s
+            </option>
+          ))}
+        </select>
+      </label>
       <div className="grid gap-4 md:grid-cols-2">
         {lineups.map((team, i) => (
           <div key={team.id} className="flex flex-col gap-2">
