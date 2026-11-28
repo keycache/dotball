@@ -1,0 +1,67 @@
+import { useEffect, useRef } from 'react'
+import { renderFrame } from '../game/rendering/renderFrame'
+import type { RenderSnapshot } from '../game/rendering/renderSnapshot'
+
+interface SoccerFieldProps {
+  /** Called every animation frame; React does not re-render to update the canvas. */
+  getSnapshot: () => RenderSnapshot
+}
+
+export default function SoccerField({ getSnapshot }: SoccerFieldProps) {
+  const containerRef = useRef<HTMLDivElement>(null)
+  const canvasRef = useRef<HTMLCanvasElement>(null)
+  const getSnapshotRef = useRef(getSnapshot)
+
+  useEffect(() => {
+    getSnapshotRef.current = getSnapshot
+  }, [getSnapshot])
+
+  useEffect(() => {
+    const container = containerRef.current
+    const canvas = canvasRef.current
+    const ctx = canvas?.getContext('2d')
+    if (!container || !canvas || !ctx) return
+
+    let width = 0
+    let height = 0
+    let dpr = 1
+
+    const resize = () => {
+      const rect = container.getBoundingClientRect()
+      width = rect.width
+      height = rect.height
+      dpr = window.devicePixelRatio || 1
+      canvas.width = Math.max(1, Math.round(width * dpr))
+      canvas.height = Math.max(1, Math.round(height * dpr))
+    }
+
+    resize()
+    const observer = new ResizeObserver(resize)
+    observer.observe(container)
+    // Moving the window between displays changes the pixel ratio without resizing the container.
+    window.addEventListener('resize', resize)
+
+    let frame = 0
+    const loop = () => {
+      renderFrame(ctx, { width, height, devicePixelRatio: dpr }, getSnapshotRef.current())
+      frame = requestAnimationFrame(loop)
+    }
+    frame = requestAnimationFrame(loop)
+
+    return () => {
+      cancelAnimationFrame(frame)
+      observer.disconnect()
+      window.removeEventListener('resize', resize)
+    }
+  }, [])
+
+  return (
+    <div ref={containerRef} className="relative h-full w-full">
+      <canvas
+        ref={canvasRef}
+        aria-label="Soccer pitch"
+        className="absolute inset-0 h-full w-full"
+      />
+    </div>
+  )
+}
