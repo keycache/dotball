@@ -5,6 +5,7 @@ import { useWideLayout } from './useWideLayout'
 import Confetti from '../components/Confetti'
 import type { ConfettiLevel } from '../components/confettiLevels'
 import FullTimeHold from '../components/FullTimeHold'
+import Flag from '../components/Flag'
 import HalfTimeCountdown from '../components/HalfTimeCountdown'
 import SoccerField from '../components/SoccerField'
 import StatsTable from '../components/StatsTable'
@@ -373,6 +374,7 @@ export function MatchPlayer({
             <span className="flex items-center justify-end gap-2">
               <KitDot team={kits[0]} />
               <span className={nameClass(teams[0].id)}>{summary.scoreline[0].name}</span>
+              <Flag teamId={teams[0].id} className="h-5 w-7" />
             </span>
             <span className="flex items-center gap-2 rounded-lg bg-slate-800 px-4 py-1 font-mono text-3xl tabular-nums ring-1 ring-slate-600">
               <span className="min-w-6 text-center">{summary.scoreline[0].goals}</span>
@@ -380,6 +382,7 @@ export function MatchPlayer({
               <span className="min-w-6 text-center">{summary.scoreline[1].goals}</span>
             </span>
             <span className="flex items-center justify-start gap-2">
+              <Flag teamId={teams[1].id} className="h-5 w-7" />
               <span className={nameClass(teams[1].id)}>{summary.scoreline[1].name}</span>
               <KitDot team={kits[1]} />
             </span>

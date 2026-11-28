@@ -1,6 +1,7 @@
 import { useNavigate } from 'react-router-dom'
 import { useState, type ReactNode } from 'react'
 import PossessionTimeline from '../../components/PossessionTimeline'
+import Flag from '../../components/Flag'
 import ShotMap from '../../components/ShotMap'
 import StatsTable from '../../components/StatsTable'
 import {
@@ -63,8 +64,17 @@ export function MatchReport({
     <section className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-4 p-4">
       <h1 className="text-2xl font-bold text-white">Results</h1>
       <div className={`${sectionClass} text-center`}>
-        <p className="text-3xl font-bold text-white" aria-label="Final score">
-          {home.shortName} {homeStats.goals} - {awayStats.goals} {away.shortName}
+        <p
+          className="flex items-center justify-center gap-3 text-3xl font-bold text-white"
+          aria-label="Final score"
+        >
+          {home.shortName}
+          <Flag teamId={home.id} className="h-6 w-9" />
+          <span>
+            {homeStats.goals} - {awayStats.goals}
+          </span>
+          <Flag teamId={away.id} className="h-6 w-9" />
+          {away.shortName}
         </p>
         <p className="text-lg font-bold text-amber-300">{banner}</p>
         {detail && <p className="text-sm text-slate-300">{detail}</p>}

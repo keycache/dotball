@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { ALL_TEAMS } from '../../data/loadTeams'
+import Flag from '../../components/Flag'
 import { useFlow } from '../flow/useFlow'
 import { pickRandomTeams } from '../flow/pickRandomTeams'
 
@@ -37,11 +38,7 @@ export default function TeamSelectScreen() {
               }`}
               onClick={() => toggle(team.id)}
             >
-              <span
-                aria-hidden="true"
-                className="inline-block h-4 w-4 shrink-0 rounded-full border border-white/60"
-                style={{ backgroundColor: team.primaryColor }}
-              />
+              <Flag teamId={team.id} className="h-5 w-7" />
               <span className="flex-1">{team.country}</span>
               {position >= 0 && (
                 <span

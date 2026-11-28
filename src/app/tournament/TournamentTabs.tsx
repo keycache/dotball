@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { findTeam } from '../../data/loadTeams'
+import Flag from '../../components/Flag'
 import {
   describeScore,
   scoreNote,
@@ -42,7 +43,12 @@ function GroupsTab({ tournament }: TabsProps) {
           <tbody>
             {groupTable(tournament, group.name).map((row, i) => (
               <tr key={row.teamId} className={i < 2 ? 'text-emerald-300' : ''}>
-                <td>{name(row.teamId)}</td>
+                <td>
+                  <span className="flex items-center gap-2">
+                    <Flag teamId={row.teamId} />
+                    {name(row.teamId)}
+                  </span>
+                </td>
                 <td className="text-right">{row.played}</td>
                 <td className="text-right">{row.won}</td>
                 <td className="text-right">{row.drawn}</td>
@@ -95,11 +101,17 @@ function FixtureRow({
     <li
       className={`flex items-center justify-between gap-2 rounded px-2 py-1 ${isNext ? 'bg-emerald-900' : ''}`}
     >
-      <span className="flex-1 text-right">{name(fixture.teamIds[0])}</span>
+      <span className="flex flex-1 items-center justify-end gap-2">
+        {name(fixture.teamIds[0])}
+        <Flag teamId={fixture.teamIds[0]} />
+      </span>
       <span className="min-w-24 text-center font-mono">
         <ScoreLink fixture={fixture} href={href} />
       </span>
-      <span className="flex-1">{name(fixture.teamIds[1])}</span>
+      <span className="flex flex-1 items-center gap-2">
+        <Flag teamId={fixture.teamIds[1]} />
+        {name(fixture.teamIds[1])}
+      </span>
     </li>
   )
 }
@@ -114,9 +126,18 @@ function FixturesTab({ tournament, matchHref }: TabsProps) {
     if (section) section[1].push(f)
     else sections.push([key, [f]])
   }
+  const done = (fixtures: Fixture[]) => fixtures.every((f) => f.result)
+  // The latest finished round stays on top, then rounds still to play, then older finished
+  // rounds (oldest first). From the final onwards the whole list runs newest first.
+  const finished = sections.filter(([, fs]) => done(fs))
+  const latest = finished.slice(-1)
+  const ordered =
+    !next || next.stage === 'FINAL'
+      ? [...sections].reverse()
+      : [...latest, ...sections.filter(([, fs]) => !done(fs)), ...finished.slice(0, -1)]
   return (
     <div className="flex flex-col gap-3">
-      {sections.map(([title, fixtures]) => (
+      {ordered.map(([title, fixtures]) => (
         <section key={title}>
           <h3 className="font-semibold text-white">{title}</h3>
           <ul>
@@ -149,8 +170,12 @@ function BracketTab({ tournament, matchHref }: TabsProps) {
                 <div key={i} className="rounded bg-slate-800 p-2 text-sm">
                   {f ? (
                     <>
-                      <div>{name(f.teamIds[0])}</div>
-                      <div>{name(f.teamIds[1])}</div>
+                      {f.teamIds.map((id) => (
+                        <div key={id} className="flex items-center gap-2">
+                          <Flag teamId={id} />
+                          {name(id)}
+                        </div>
+                      ))}
                       <div className="font-mono text-slate-300">
                         <ScoreLink fixture={f} href={matchHref?.(f)} />
                       </div>

@@ -44,6 +44,22 @@ describe('tournament start and hub', () => {
     expect(screen.queryByRole('status')).not.toBeInTheDocument()
   })
 
+  it('keeps the latest simulated round on top and moves older results down', async () => {
+    renderApp('/tournament/new')
+    fireEvent.change(screen.getByLabelText('Half length'), { target: { value: '30' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Start tournament' }))
+    const headings = () => screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent)
+    const options = { timeout: 20000 }
+    fireEvent.click(screen.getByRole('button', { name: 'Auto-simulate round' }))
+    await waitFor(() => expect(screen.getAllByText(/^\d+ – \d+/)).toHaveLength(8), options)
+    expect(headings().slice(0, 3)).toEqual(['Matchday 1', 'Matchday 2', 'Matchday 3'])
+    fireEvent.click(screen.getByRole('button', { name: 'Auto-simulate round' }))
+    await waitFor(
+      () => expect(headings().slice(0, 3)).toEqual(['Matchday 2', 'Matchday 3', 'Matchday 1']),
+      options,
+    )
+  }, 40000)
+
   it('opens the same match report from the hub for a played match', async () => {
     renderApp('/tournament/new')
     fireEvent.change(screen.getByLabelText('Half length'), { target: { value: '30' } })
