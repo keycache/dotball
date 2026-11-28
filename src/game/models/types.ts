@@ -23,6 +23,78 @@ export const PLAYER_POSITIONS: readonly PlayerPosition[] = [
   'ST',
 ]
 
+export type PositionGroup = 'GK' | 'DEF' | 'MID' | 'FWD'
+
+export const POSITION_GROUP: Record<PlayerPosition, PositionGroup> = {
+  GK: 'GK',
+  CB: 'DEF',
+  LB: 'DEF',
+  RB: 'DEF',
+  DM: 'MID',
+  CM: 'MID',
+  AM: 'MID',
+  LW: 'FWD',
+  RW: 'FWD',
+  ST: 'FWD',
+}
+
+/** Each 1..100. Used to resolve contests when several players converge on the ball. */
+export interface PlayerAttributes {
+  /** In possession (attack). */
+  attack: number
+  /** Out of possession (defend). */
+  defend: number
+  transitionToAttack: number
+  transitionToDefense: number
+  ballControl: number
+}
+
+export const ATTRIBUTE_KEYS = [
+  'attack',
+  'defend',
+  'transitionToAttack',
+  'transitionToDefense',
+  'ballControl',
+] as const satisfies readonly (keyof PlayerAttributes)[]
+
+/** How much each attribute counts towards a player's overall rating, by position group. */
+const OVERALL_WEIGHTS: Record<PositionGroup, PlayerAttributes> = {
+  GK: {
+    attack: 0,
+    defend: 0.6,
+    transitionToAttack: 0,
+    transitionToDefense: 0.25,
+    ballControl: 0.15,
+  },
+  DEF: {
+    attack: 0.1,
+    defend: 0.4,
+    transitionToAttack: 0.15,
+    transitionToDefense: 0.2,
+    ballControl: 0.15,
+  },
+  MID: {
+    attack: 0.2,
+    defend: 0.2,
+    transitionToAttack: 0.2,
+    transitionToDefense: 0.2,
+    ballControl: 0.2,
+  },
+  FWD: {
+    attack: 0.4,
+    defend: 0.1,
+    transitionToAttack: 0.25,
+    transitionToDefense: 0.05,
+    ballControl: 0.2,
+  },
+}
+
+/** Position-weighted mean of the five attributes, rounded to an integer. */
+export function overallRating(position: PlayerPosition, attributes: PlayerAttributes): number {
+  const weights = OVERALL_WEIGHTS[POSITION_GROUP[position]]
+  return Math.round(ATTRIBUTE_KEYS.reduce((sum, key) => sum + attributes[key] * weights[key], 0))
+}
+
 export type PlayerAction =
   'POSITION' | 'CHASE' | 'CONTROL' | 'PASS' | 'SHOOT' | 'TACKLE' | 'INTERCEPT' | 'SUPPORT'
 
@@ -33,11 +105,14 @@ export interface PlayerDefinition {
   firstName: string
   lastName: string
   position: PlayerPosition
-  /** 1..100, approximate gameplay rating */
+  group: PositionGroup
+  attributes: PlayerAttributes
+  /** 1..100 overall: the position-weighted mean of the attributes. Drives the simulation. */
   rating: number
   /**
    * Normalized 0..1, relative to the team's attacking direction:
    * x = 0 own goal line -> 1 opponent goal line, y = 0 the team's left touchline -> 1 its right.
+   * Squad players outside the default XI hold a neutral placeholder until placed in a formation.
    */
   formationSlot: Point
 }
@@ -64,8 +139,10 @@ export interface TeamDefinition {
   /** Contrasting outfit colour for the goalkeeper */
   goalkeeperColor: string
   formationId: string
-  /** exactly 11 */
+  /** The default starting XI: exactly 11 */
   players: PlayerDefinition[]
+  /** The whole squad (18..23), including the default XI. */
+  squad: PlayerDefinition[]
 }
 
 export type BallMode = 'LOOSE' | 'CONTROLLED' | 'PASSING' | 'SHOT' | 'GOAL' | 'OUT_OF_PLAY'

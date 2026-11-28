@@ -1,0 +1,283 @@
+{
+  "id": "por",
+  "country": "Portugal",
+  "shortName": "POR",
+  "primaryColor": "#b91c1c",
+  "secondaryColor": "#15803d",
+  "goalkeeperColor": "#fde047",
+  "formationId": "4-3-3",
+  "notes": "Attributes are approximate gameplay values for this toy simulation. They are not official FIFA/EA ratings or live statistics.",
+  "players": [
+    {
+      "id": "por-costa-d",
+      "firstName": "Diogo",
+      "lastName": "Costa",
+      "position": "GK",
+      "slot": "GK",
+      "attributes": {
+        "attack": 28,
+        "defend": 88,
+        "transitionToAttack": 48,
+        "transitionToDefense": 82,
+        "ballControl": 78
+      }
+    },
+    {
+      "id": "por-mendes-n",
+      "firstName": "Nuno",
+      "lastName": "Mendes",
+      "position": "LB",
+      "slot": "LB",
+      "attributes": {
+        "attack": 72,
+        "defend": 76,
+        "transitionToAttack": 88,
+        "transitionToDefense": 78,
+        "ballControl": 80
+      }
+    },
+    {
+      "id": "por-dias-r",
+      "firstName": "Rúben",
+      "lastName": "Dias",
+      "position": "CB",
+      "slot": "LCB",
+      "attributes": {
+        "attack": 54,
+        "defend": 90,
+        "transitionToAttack": 72,
+        "transitionToDefense": 88,
+        "ballControl": 78
+      }
+    },
+    {
+      "id": "por-silva-a",
+      "firstName": "António",
+      "lastName": "Silva",
+      "position": "CB",
+      "slot": "RCB",
+      "attributes": {
+        "attack": 52,
+        "defend": 84,
+        "transitionToAttack": 68,
+        "transitionToDefense": 82,
+        "ballControl": 72
+      }
+    },
+    {
+      "id": "por-cancelo-j",
+      "firstName": "João",
+      "lastName": "Cancelo",
+      "position": "RB",
+      "slot": "RB",
+      "attributes": {
+        "attack": 78,
+        "defend": 70,
+        "transitionToAttack": 82,
+        "transitionToDefense": 68,
+        "ballControl": 90
+      }
+    },
+    {
+      "id": "por-vitinha-v",
+      "firstName": "Vitinha",
+      "lastName": "Ferreira",
+      "position": "CM",
+      "slot": "LCM",
+      "attributes": {
+        "attack": 80,
+        "defend": 76,
+        "transitionToAttack": 82,
+        "transitionToDefense": 78,
+        "ballControl": 90
+      }
+    },
+    {
+      "id": "por-palhinha-j",
+      "firstName": "João",
+      "lastName": "Palhinha",
+      "position": "DM",
+      "slot": "DM",
+      "attributes": {
+        "attack": 62,
+        "defend": 88,
+        "transitionToAttack": 70,
+        "transitionToDefense": 88,
+        "ballControl": 74
+      }
+    },
+    {
+      "id": "por-fernandes-b",
+      "firstName": "Bruno",
+      "lastName": "Fernandes",
+      "position": "CM",
+      "slot": "RCM",
+      "attributes": {
+        "attack": 88,
+        "defend": 72,
+        "transitionToAttack": 86,
+        "transitionToDefense": 74,
+        "ballControl": 88
+      }
+    },
+    {
+      "id": "por-leao-r",
+      "firstName": "Rafael",
+      "lastName": "Leão",
+      "position": "LW",
+      "slot": "LW",
+      "attributes": {
+        "attack": 86,
+        "defend": 48,
+        "transitionToAttack": 94,
+        "transitionToDefense": 52,
+        "ballControl": 86
+      }
+    },
+    {
+      "id": "por-ronaldo-c",
+      "firstName": "Cristiano",
+      "lastName": "Ronaldo",
+      "position": "ST",
+      "slot": "ST",
+      "attributes": {
+        "attack": 90,
+        "defend": 44,
+        "transitionToAttack": 70,
+        "transitionToDefense": 46,
+        "ballControl": 82
+      }
+    },
+    {
+      "id": "por-silva-b",
+      "firstName": "Bernardo",
+      "lastName": "Silva",
+      "position": "RW",
+      "slot": "RW",
+      "attributes": {
+        "attack": 88,
+        "defend": 66,
+        "transitionToAttack": 88,
+        "transitionToDefense": 70,
+        "ballControl": 96
+      }
+    },
+    {
+      "id": "por-patricio-r",
+      "firstName": "Rui",
+      "lastName": "Patrício",
+      "position": "GK",
+      "attributes": {
+        "attack": 28,
+        "defend": 80,
+        "transitionToAttack": 44,
+        "transitionToDefense": 74,
+        "ballControl": 66
+      }
+    },
+    {
+      "id": "por-dalot-d",
+      "firstName": "Diogo",
+      "lastName": "Dalot",
+      "position": "RB",
+      "attributes": {
+        "attack": 70,
+        "defend": 74,
+        "transitionToAttack": 78,
+        "transitionToDefense": 74,
+        "ballControl": 72
+      }
+    },
+    {
+      "id": "por-pereira-d",
+      "firstName": "Danilo",
+      "lastName": "Pereira",
+      "position": "CB",
+      "attributes": {
+        "attack": 52,
+        "defend": 80,
+        "transitionToAttack": 64,
+        "transitionToDefense": 80,
+        "ballControl": 74
+      }
+    },
+    {
+      "id": "por-inacio-g",
+      "firstName": "Gonçalo",
+      "lastName": "Inácio",
+      "position": "CB",
+      "attributes": {
+        "attack": 50,
+        "defend": 80,
+        "transitionToAttack": 66,
+        "transitionToDefense": 78,
+        "ballControl": 76
+      }
+    },
+    {
+      "id": "por-neves-j",
+      "firstName": "João",
+      "lastName": "Neves",
+      "position": "CM",
+      "attributes": {
+        "attack": 76,
+        "defend": 80,
+        "transitionToAttack": 82,
+        "transitionToDefense": 82,
+        "ballControl": 84
+      }
+    },
+    {
+      "id": "por-neves-r",
+      "firstName": "Rúben",
+      "lastName": "Neves",
+      "position": "DM",
+      "attributes": {
+        "attack": 78,
+        "defend": 72,
+        "transitionToAttack": 70,
+        "transitionToDefense": 72,
+        "ballControl": 88
+      }
+    },
+    {
+      "id": "por-nunes-m",
+      "firstName": "Matheus",
+      "lastName": "Nunes",
+      "position": "CM",
+      "attributes": {
+        "attack": 76,
+        "defend": 74,
+        "transitionToAttack": 84,
+        "transitionToDefense": 76,
+        "ballControl": 78
+      }
+    },
+    {
+      "id": "por-jota-d",
+      "firstName": "Diogo",
+      "lastName": "Jota",
+      "position": "LW",
+      "attributes": {
+        "attack": 84,
+        "defend": 58,
+        "transitionToAttack": 86,
+        "transitionToDefense": 62,
+        "ballControl": 78
+      }
+    },
+    {
+      "id": "por-ramos-g",
+      "firstName": "Gonçalo",
+      "lastName": "Ramos",
+      "position": "ST",
+      "attributes": {
+        "attack": 82,
+        "defend": 56,
+        "transitionToAttack": 78,
+        "transitionToDefense": 60,
+        "ballControl": 72
+      }
+    }
+  ]
+}

@@ -1,12 +1,23 @@
 import argentinaData from './teams/argentina.json'
+import brazilData from './teams/brazil.json'
+import englandData from './teams/england.json'
+import franceData from './teams/france.json'
+import germanyData from './teams/germany.json'
+import netherlandsData from './teams/netherlands.json'
+import portugalData from './teams/portugal.json'
 import spainData from './teams/spain.json'
 import formation433Data from './formations/4-3-3.json'
 import formation4231Data from './formations/4-2-3-1.json'
 import type { FormationDefinition, FormationSlot } from '../game/models/formation'
 import {
+  ATTRIBUTE_KEYS,
   PLAYER_POSITIONS,
+  POSITION_GROUP,
+  overallRating,
+  type PlayerAttributes,
   type PlayerDefinition,
   type PlayerPosition,
+  type PositionGroup,
   type TeamDefinition,
 } from '../game/models/types'
 
@@ -30,13 +41,18 @@ export interface RosterData {
     firstName: string
     lastName: string
     position: string
-    rating: number
-    /** id of the formation slot this player starts in */
-    slot: string
+    attributes: PlayerAttributes
+    /** id of the formation slot this player starts in; omitted for substitutes */
+    slot?: string
   }[]
 }
 
 const SQUAD_SIZE = 11
+export const MIN_SQUAD_PLAYERS = 18
+export const MAX_SQUAD_PLAYERS = 23
+const MIN_GOALKEEPERS = 2
+/** Placeholder for players not in the default XI. */
+const BENCH_SLOT = { x: 0.5, y: 0.5 }
 
 function isPlayerPosition(value: string): value is PlayerPosition {
   return (PLAYER_POSITIONS as readonly string[]).includes(value)
@@ -69,6 +85,12 @@ export function buildFormation(data: FormationData): FormationDefinition {
   return { id: data.id, name: data.name, slots }
 }
 
+function countByGroup(positions: PlayerPosition[]): Record<PositionGroup, number> {
+  const counts: Record<PositionGroup, number> = { GK: 0, DEF: 0, MID: 0, FWD: 0 }
+  for (const position of positions) counts[POSITION_GROUP[position]]++
+  return counts
+}
+
 export function buildTeam(
   data: RosterData,
   formations: Record<string, FormationDefinition>,
@@ -79,34 +101,64 @@ export function buildTeam(
 
   const formation = formations[data.formationId]
   if (!formation) fail(`unknown formation "${data.formationId}"`)
-  if (data.players.length !== SQUAD_SIZE) fail(`must have exactly ${SQUAD_SIZE} players`)
+  if (data.players.length < MIN_SQUAD_PLAYERS || data.players.length > MAX_SQUAD_PLAYERS) {
+    fail(`squad must have ${MIN_SQUAD_PLAYERS}..${MAX_SQUAD_PLAYERS} players`)
+  }
   if (new Set(data.players.map((player) => player.id)).size !== data.players.length) {
     fail('player ids must be unique')
   }
-  if (new Set(data.players.map((player) => player.slot)).size !== data.players.length) {
+
+  const starters = data.players.filter((player) => player.slot !== undefined)
+  if (starters.length !== SQUAD_SIZE) fail(`must have exactly ${SQUAD_SIZE} starters`)
+  if (new Set(starters.map((player) => player.slot)).size !== starters.length) {
     fail('each player must start in a different formation slot')
   }
 
-  const players: PlayerDefinition[] = data.players.map((player) => {
-    const slot = formation.slots.find((candidate) => candidate.id === player.slot)
-    if (!slot) return fail(`player "${player.id}" uses unknown slot "${player.slot}"`)
-    if (player.position !== slot.position) {
-      fail(`player "${player.id}" position ${player.position} does not match slot ${slot.id}`)
+  const squad: PlayerDefinition[] = data.players.map((player) => {
+    if (!isPlayerPosition(player.position)) fail(`player "${player.id}" has unknown position`)
+    const position = player.position as PlayerPosition
+    for (const key of ATTRIBUTE_KEYS) {
+      const value = player.attributes?.[key]
+      if (!Number.isInteger(value) || value < 1 || value > 100) {
+        fail(`player "${player.id}" attribute ${key} must be an integer from 1 to 100`)
+      }
     }
-    if (!Number.isInteger(player.rating) || player.rating < 1 || player.rating > 100) {
-      fail(`player "${player.id}" rating must be an integer from 1 to 100`)
+
+    let formationSlot = BENCH_SLOT
+    if (player.slot !== undefined) {
+      const slot = formation.slots.find((candidate) => candidate.id === player.slot)
+      if (!slot) return fail(`player "${player.id}" uses unknown slot "${player.slot}"`)
+      if (position !== slot.position) {
+        fail(`player "${player.id}" position ${position} does not match slot ${slot.id}`)
+      }
+      formationSlot = { x: slot.x, y: slot.y }
     }
+
     return {
       id: player.id,
       name: `${player.firstName} ${player.lastName}`,
       firstName: player.firstName,
       lastName: player.lastName,
-      position: slot.position,
-      rating: player.rating,
-      formationSlot: { x: slot.x, y: slot.y },
+      position,
+      group: POSITION_GROUP[position],
+      attributes: { ...player.attributes },
+      rating: overallRating(position, player.attributes),
+      formationSlot,
     }
   })
 
+  const squadCounts = countByGroup(squad.map((player) => player.position))
+  if (squadCounts.GK < MIN_GOALKEEPERS) fail(`squad needs at least ${MIN_GOALKEEPERS} goalkeepers`)
+  for (const candidate of Object.values(formations)) {
+    const needed = countByGroup(candidate.slots.map((slot) => slot.position))
+    for (const group of Object.keys(needed) as PositionGroup[]) {
+      if (squadCounts[group] < needed[group]) {
+        fail(`squad has too few ${group} players to fill formation ${candidate.id}`)
+      }
+    }
+  }
+
+  const players = squad.filter((_, i) => data.players[i].slot !== undefined)
   if (players.filter((player) => player.position === 'GK').length !== 1) {
     fail('must have exactly one goalkeeper')
   }
@@ -120,6 +172,7 @@ export function buildTeam(
     goalkeeperColor: data.goalkeeperColor,
     formationId: data.formationId,
     players,
+    squad,
   }
 }
 
@@ -127,8 +180,17 @@ export const FORMATIONS: Record<string, FormationDefinition> = Object.fromEntrie
   [formation433Data, formation4231Data].map((data) => [data.id, buildFormation(data)]),
 )
 
+/** Every team available for selection; Argentina and Spain come first. */
+export const ALL_TEAMS: TeamDefinition[] = [
+  argentinaData,
+  spainData,
+  brazilData,
+  englandData,
+  franceData,
+  germanyData,
+  netherlandsData,
+  portugalData,
+].map((data) => buildTeam(data, FORMATIONS))
+
 /** Argentina first, Spain second: Argentina takes the first-half kickoff. */
-export const TEAMS: [TeamDefinition, TeamDefinition] = [
-  buildTeam(argentinaData, FORMATIONS),
-  buildTeam(spainData, FORMATIONS),
-]
+export const TEAMS: [TeamDefinition, TeamDefinition] = [ALL_TEAMS[0], ALL_TEAMS[1]]

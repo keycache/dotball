@@ -1,0 +1,283 @@
+{
+  "id": "eng",
+  "country": "England",
+  "shortName": "ENG",
+  "primaryColor": "#f8fafc",
+  "secondaryColor": "#c8102e",
+  "goalkeeperColor": "#eab308",
+  "formationId": "4-3-3",
+  "notes": "Attributes are approximate gameplay values for this toy simulation. They are not official FIFA/EA ratings or live statistics.",
+  "players": [
+    {
+      "id": "eng-pickford-j",
+      "firstName": "Jordan",
+      "lastName": "Pickford",
+      "position": "GK",
+      "slot": "GK",
+      "attributes": {
+        "attack": 28,
+        "defend": 84,
+        "transitionToAttack": 48,
+        "transitionToDefense": 78,
+        "ballControl": 66
+      }
+    },
+    {
+      "id": "eng-shaw-l",
+      "firstName": "Luke",
+      "lastName": "Shaw",
+      "position": "LB",
+      "slot": "LB",
+      "attributes": {
+        "attack": 66,
+        "defend": 80,
+        "transitionToAttack": 78,
+        "transitionToDefense": 80,
+        "ballControl": 78
+      }
+    },
+    {
+      "id": "eng-stones-j",
+      "firstName": "John",
+      "lastName": "Stones",
+      "position": "CB",
+      "slot": "LCB",
+      "attributes": {
+        "attack": 58,
+        "defend": 86,
+        "transitionToAttack": 70,
+        "transitionToDefense": 84,
+        "ballControl": 90
+      }
+    },
+    {
+      "id": "eng-guehi-m",
+      "firstName": "Marc",
+      "lastName": "Guéhi",
+      "position": "CB",
+      "slot": "RCB",
+      "attributes": {
+        "attack": 52,
+        "defend": 84,
+        "transitionToAttack": 66,
+        "transitionToDefense": 82,
+        "ballControl": 70
+      }
+    },
+    {
+      "id": "eng-walker-k",
+      "firstName": "Kyle",
+      "lastName": "Walker",
+      "position": "RB",
+      "slot": "RB",
+      "attributes": {
+        "attack": 62,
+        "defend": 84,
+        "transitionToAttack": 84,
+        "transitionToDefense": 86,
+        "ballControl": 70
+      }
+    },
+    {
+      "id": "eng-mainoo-k",
+      "firstName": "Kobbie",
+      "lastName": "Mainoo",
+      "position": "CM",
+      "slot": "LCM",
+      "attributes": {
+        "attack": 76,
+        "defend": 76,
+        "transitionToAttack": 80,
+        "transitionToDefense": 78,
+        "ballControl": 86
+      }
+    },
+    {
+      "id": "eng-rice-d",
+      "firstName": "Declan",
+      "lastName": "Rice",
+      "position": "DM",
+      "slot": "DM",
+      "attributes": {
+        "attack": 76,
+        "defend": 88,
+        "transitionToAttack": 82,
+        "transitionToDefense": 88,
+        "ballControl": 84
+      }
+    },
+    {
+      "id": "eng-bellingham-j",
+      "firstName": "Jude",
+      "lastName": "Bellingham",
+      "position": "CM",
+      "slot": "RCM",
+      "attributes": {
+        "attack": 90,
+        "defend": 76,
+        "transitionToAttack": 90,
+        "transitionToDefense": 78,
+        "ballControl": 92
+      }
+    },
+    {
+      "id": "eng-foden-p",
+      "firstName": "Phil",
+      "lastName": "Foden",
+      "position": "LW",
+      "slot": "LW",
+      "attributes": {
+        "attack": 88,
+        "defend": 62,
+        "transitionToAttack": 88,
+        "transitionToDefense": 64,
+        "ballControl": 94
+      }
+    },
+    {
+      "id": "eng-kane-h",
+      "firstName": "Harry",
+      "lastName": "Kane",
+      "position": "ST",
+      "slot": "ST",
+      "attributes": {
+        "attack": 92,
+        "defend": 64,
+        "transitionToAttack": 80,
+        "transitionToDefense": 66,
+        "ballControl": 86
+      }
+    },
+    {
+      "id": "eng-saka-b",
+      "firstName": "Bukayo",
+      "lastName": "Saka",
+      "position": "RW",
+      "slot": "RW",
+      "attributes": {
+        "attack": 88,
+        "defend": 66,
+        "transitionToAttack": 90,
+        "transitionToDefense": 70,
+        "ballControl": 88
+      }
+    },
+    {
+      "id": "eng-pope-n",
+      "firstName": "Nick",
+      "lastName": "Pope",
+      "position": "GK",
+      "attributes": {
+        "attack": 28,
+        "defend": 80,
+        "transitionToAttack": 46,
+        "transitionToDefense": 76,
+        "ballControl": 64
+      }
+    },
+    {
+      "id": "eng-trippier-k",
+      "firstName": "Kieran",
+      "lastName": "Trippier",
+      "position": "RB",
+      "attributes": {
+        "attack": 74,
+        "defend": 76,
+        "transitionToAttack": 72,
+        "transitionToDefense": 74,
+        "ballControl": 82
+      }
+    },
+    {
+      "id": "eng-konsa-e",
+      "firstName": "Ezri",
+      "lastName": "Konsa",
+      "position": "CB",
+      "attributes": {
+        "attack": 50,
+        "defend": 80,
+        "transitionToAttack": 66,
+        "transitionToDefense": 78,
+        "ballControl": 66
+      }
+    },
+    {
+      "id": "eng-maguire-h",
+      "firstName": "Harry",
+      "lastName": "Maguire",
+      "position": "CB",
+      "attributes": {
+        "attack": 54,
+        "defend": 80,
+        "transitionToAttack": 60,
+        "transitionToDefense": 76,
+        "ballControl": 70
+      }
+    },
+    {
+      "id": "eng-gallagher-c",
+      "firstName": "Conor",
+      "lastName": "Gallagher",
+      "position": "CM",
+      "attributes": {
+        "attack": 74,
+        "defend": 80,
+        "transitionToAttack": 84,
+        "transitionToDefense": 84,
+        "ballControl": 76
+      }
+    },
+    {
+      "id": "eng-palmer-c",
+      "firstName": "Cole",
+      "lastName": "Palmer",
+      "position": "AM",
+      "attributes": {
+        "attack": 88,
+        "defend": 56,
+        "transitionToAttack": 84,
+        "transitionToDefense": 58,
+        "ballControl": 90
+      }
+    },
+    {
+      "id": "eng-wharton-a",
+      "firstName": "Adam",
+      "lastName": "Wharton",
+      "position": "DM",
+      "attributes": {
+        "attack": 72,
+        "defend": 76,
+        "transitionToAttack": 76,
+        "transitionToDefense": 76,
+        "ballControl": 86
+      }
+    },
+    {
+      "id": "eng-rashford-m",
+      "firstName": "Marcus",
+      "lastName": "Rashford",
+      "position": "LW",
+      "attributes": {
+        "attack": 84,
+        "defend": 50,
+        "transitionToAttack": 88,
+        "transitionToDefense": 54,
+        "ballControl": 80
+      }
+    },
+    {
+      "id": "eng-watkins-o",
+      "firstName": "Ollie",
+      "lastName": "Watkins",
+      "position": "ST",
+      "attributes": {
+        "attack": 84,
+        "defend": 58,
+        "transitionToAttack": 84,
+        "transitionToDefense": 62,
+        "ballControl": 74
+      }
+    }
+  ]
+}

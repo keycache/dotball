@@ -6,95 +6,278 @@
   "secondaryColor": "#ffffff",
   "goalkeeperColor": "#f59e0b",
   "formationId": "4-3-3",
-  "notes": "Ratings are approximate gameplay values for this toy simulation. They are not official FIFA/EA ratings or live statistics.",
+  "notes": "Attributes are approximate gameplay values for this toy simulation. They are not official FIFA/EA ratings or live statistics.",
   "players": [
     {
       "id": "arg-martinez-e",
       "firstName": "Emiliano",
       "lastName": "Martínez",
       "position": "GK",
-      "rating": 88,
-      "slot": "GK"
+      "slot": "GK",
+      "attributes": {
+        "attack": 30,
+        "defend": 92,
+        "transitionToAttack": 50,
+        "transitionToDefense": 86,
+        "ballControl": 72
+      }
     },
     {
       "id": "arg-tagliafico-n",
       "firstName": "Nicolás",
       "lastName": "Tagliafico",
       "position": "LB",
-      "rating": 76,
-      "slot": "LB"
+      "slot": "LB",
+      "attributes": {
+        "attack": 62,
+        "defend": 78,
+        "transitionToAttack": 74,
+        "transitionToDefense": 80,
+        "ballControl": 76
+      }
     },
     {
       "id": "arg-romero-c",
       "firstName": "Cristian",
       "lastName": "Romero",
       "position": "CB",
-      "rating": 84,
-      "slot": "LCB"
+      "slot": "LCB",
+      "attributes": {
+        "attack": 55,
+        "defend": 87,
+        "transitionToAttack": 72,
+        "transitionToDefense": 88,
+        "ballControl": 76
+      }
     },
     {
       "id": "arg-otamendi-n",
       "firstName": "Nicolás",
       "lastName": "Otamendi",
       "position": "CB",
-      "rating": 78,
-      "slot": "RCB"
+      "slot": "RCB",
+      "attributes": {
+        "attack": 50,
+        "defend": 82,
+        "transitionToAttack": 60,
+        "transitionToDefense": 80,
+        "ballControl": 72
+      }
     },
     {
       "id": "arg-molina-n",
       "firstName": "Nahuel",
       "lastName": "Molina",
       "position": "RB",
-      "rating": 79,
-      "slot": "RB"
+      "slot": "RB",
+      "attributes": {
+        "attack": 68,
+        "defend": 78,
+        "transitionToAttack": 80,
+        "transitionToDefense": 78,
+        "ballControl": 76
+      }
     },
     {
       "id": "arg-mac-allister-a",
       "firstName": "Alexis",
       "lastName": "Mac Allister",
       "position": "CM",
-      "rating": 85,
-      "slot": "LCM"
+      "slot": "LCM",
+      "attributes": {
+        "attack": 82,
+        "defend": 82,
+        "transitionToAttack": 86,
+        "transitionToDefense": 84,
+        "ballControl": 89
+      }
     },
     {
       "id": "arg-fernandez-e",
       "firstName": "Enzo",
       "lastName": "Fernández",
       "position": "DM",
-      "rating": 84,
-      "slot": "DM"
+      "slot": "DM",
+      "attributes": {
+        "attack": 78,
+        "defend": 84,
+        "transitionToAttack": 84,
+        "transitionToDefense": 86,
+        "ballControl": 88
+      }
     },
     {
       "id": "arg-de-paul-r",
       "firstName": "Rodrigo",
       "lastName": "De Paul",
       "position": "CM",
-      "rating": 82,
-      "slot": "RCM"
+      "slot": "RCM",
+      "attributes": {
+        "attack": 80,
+        "defend": 80,
+        "transitionToAttack": 84,
+        "transitionToDefense": 84,
+        "ballControl": 86
+      }
     },
     {
       "id": "arg-alvarez-j",
       "firstName": "Julián",
       "lastName": "Álvarez",
       "position": "LW",
-      "rating": 84,
-      "slot": "LW"
+      "slot": "LW",
+      "attributes": {
+        "attack": 86,
+        "defend": 66,
+        "transitionToAttack": 90,
+        "transitionToDefense": 70,
+        "ballControl": 86
+      }
     },
     {
       "id": "arg-martinez-l",
       "firstName": "Lautaro",
       "lastName": "Martínez",
       "position": "ST",
-      "rating": 87,
-      "slot": "ST"
+      "slot": "ST",
+      "attributes": {
+        "attack": 92,
+        "defend": 70,
+        "transitionToAttack": 88,
+        "transitionToDefense": 74,
+        "ballControl": 86
+      }
     },
     {
       "id": "arg-messi-l",
       "firstName": "Lionel",
       "lastName": "Messi",
       "position": "RW",
-      "rating": 93,
-      "slot": "RW"
+      "slot": "RW",
+      "attributes": {
+        "attack": 98,
+        "defend": 62,
+        "transitionToAttack": 92,
+        "transitionToDefense": 64,
+        "ballControl": 99
+      }
+    },
+    {
+      "id": "arg-rulli-g",
+      "firstName": "Gerónimo",
+      "lastName": "Rulli",
+      "position": "GK",
+      "attributes": {
+        "attack": 28,
+        "defend": 82,
+        "transitionToAttack": 45,
+        "transitionToDefense": 78,
+        "ballControl": 66
+      }
+    },
+    {
+      "id": "arg-martinez-li",
+      "firstName": "Lisandro",
+      "lastName": "Martínez",
+      "position": "CB",
+      "attributes": {
+        "attack": 58,
+        "defend": 86,
+        "transitionToAttack": 76,
+        "transitionToDefense": 84,
+        "ballControl": 82
+      }
+    },
+    {
+      "id": "arg-montiel-g",
+      "firstName": "Gonzalo",
+      "lastName": "Montiel",
+      "position": "RB",
+      "attributes": {
+        "attack": 64,
+        "defend": 78,
+        "transitionToAttack": 78,
+        "transitionToDefense": 80,
+        "ballControl": 72
+      }
+    },
+    {
+      "id": "arg-acuna-m",
+      "firstName": "Marcos",
+      "lastName": "Acuña",
+      "position": "LB",
+      "attributes": {
+        "attack": 66,
+        "defend": 80,
+        "transitionToAttack": 80,
+        "transitionToDefense": 82,
+        "ballControl": 74
+      }
+    },
+    {
+      "id": "arg-paredes-l",
+      "firstName": "Leandro",
+      "lastName": "Paredes",
+      "position": "DM",
+      "attributes": {
+        "attack": 76,
+        "defend": 80,
+        "transitionToAttack": 78,
+        "transitionToDefense": 80,
+        "ballControl": 88
+      }
+    },
+    {
+      "id": "arg-palacios-e",
+      "firstName": "Exequiel",
+      "lastName": "Palacios",
+      "position": "CM",
+      "attributes": {
+        "attack": 74,
+        "defend": 80,
+        "transitionToAttack": 80,
+        "transitionToDefense": 82,
+        "ballControl": 82
+      }
+    },
+    {
+      "id": "arg-lo-celso-g",
+      "firstName": "Giovani",
+      "lastName": "Lo Celso",
+      "position": "CM",
+      "attributes": {
+        "attack": 82,
+        "defend": 66,
+        "transitionToAttack": 80,
+        "transitionToDefense": 66,
+        "ballControl": 86
+      }
+    },
+    {
+      "id": "arg-gonzalez-n",
+      "firstName": "Nico",
+      "lastName": "González",
+      "position": "RW",
+      "attributes": {
+        "attack": 80,
+        "defend": 64,
+        "transitionToAttack": 84,
+        "transitionToDefense": 66,
+        "ballControl": 80
+      }
+    },
+    {
+      "id": "arg-garnacho-a",
+      "firstName": "Alejandro",
+      "lastName": "Garnacho",
+      "position": "LW",
+      "attributes": {
+        "attack": 80,
+        "defend": 56,
+        "transitionToAttack": 88,
+        "transitionToDefense": 60,
+        "ballControl": 78
+      }
     }
   ]
 }

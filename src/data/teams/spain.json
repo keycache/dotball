@@ -6,95 +6,278 @@
   "secondaryColor": "#ffc400",
   "goalkeeperColor": "#a3e635",
   "formationId": "4-2-3-1",
-  "notes": "Ratings are approximate gameplay values for this toy simulation. They are not official FIFA/EA ratings or live statistics.",
+  "notes": "Attributes are approximate gameplay values for this toy simulation. They are not official FIFA/EA ratings or live statistics.",
   "players": [
     {
       "id": "esp-simon-u",
       "firstName": "Unai",
       "lastName": "Simón",
       "position": "GK",
-      "rating": 85,
-      "slot": "GK"
+      "slot": "GK",
+      "attributes": {
+        "attack": 28,
+        "defend": 88,
+        "transitionToAttack": 48,
+        "transitionToDefense": 84,
+        "ballControl": 68
+      }
     },
     {
       "id": "esp-cucurella-m",
       "firstName": "Marc",
       "lastName": "Cucurella",
       "position": "LB",
-      "rating": 80,
-      "slot": "LB"
+      "slot": "LB",
+      "attributes": {
+        "attack": 66,
+        "defend": 82,
+        "transitionToAttack": 80,
+        "transitionToDefense": 84,
+        "ballControl": 78
+      }
     },
     {
       "id": "esp-laporte-a",
       "firstName": "Aymeric",
       "lastName": "Laporte",
       "position": "CB",
-      "rating": 82,
-      "slot": "LCB"
+      "slot": "LCB",
+      "attributes": {
+        "attack": 58,
+        "defend": 86,
+        "transitionToAttack": 68,
+        "transitionToDefense": 82,
+        "ballControl": 86
+      }
     },
     {
       "id": "esp-le-normand-r",
       "firstName": "Robin",
       "lastName": "Le Normand",
       "position": "CB",
-      "rating": 80,
-      "slot": "RCB"
+      "slot": "RCB",
+      "attributes": {
+        "attack": 52,
+        "defend": 82,
+        "transitionToAttack": 62,
+        "transitionToDefense": 80,
+        "ballControl": 70
+      }
     },
     {
       "id": "esp-carvajal-d",
-      "firstName": "Daniel",
+      "firstName": "Dani",
       "lastName": "Carvajal",
       "position": "RB",
-      "rating": 84,
-      "slot": "RB"
+      "slot": "RB",
+      "attributes": {
+        "attack": 70,
+        "defend": 84,
+        "transitionToAttack": 80,
+        "transitionToDefense": 84,
+        "ballControl": 78
+      }
     },
     {
       "id": "esp-hernandez-r",
-      "firstName": "Rodrigo",
+      "firstName": "Rodri",
       "lastName": "Hernández",
       "position": "DM",
-      "rating": 92,
-      "slot": "LDM"
+      "slot": "LDM",
+      "attributes": {
+        "attack": 86,
+        "defend": 92,
+        "transitionToAttack": 88,
+        "transitionToDefense": 92,
+        "ballControl": 96
+      }
     },
     {
       "id": "esp-zubimendi-m",
       "firstName": "Martín",
       "lastName": "Zubimendi",
       "position": "DM",
-      "rating": 80,
-      "slot": "RDM"
+      "slot": "RDM",
+      "attributes": {
+        "attack": 74,
+        "defend": 82,
+        "transitionToAttack": 78,
+        "transitionToDefense": 84,
+        "ballControl": 86
+      }
     },
     {
       "id": "esp-williams-n",
-      "firstName": "Nicholas",
+      "firstName": "Nico",
       "lastName": "Williams",
       "position": "LW",
-      "rating": 84,
-      "slot": "LW"
+      "slot": "LW",
+      "attributes": {
+        "attack": 85,
+        "defend": 62,
+        "transitionToAttack": 92,
+        "transitionToDefense": 64,
+        "ballControl": 82
+      }
     },
     {
       "id": "esp-gonzalez-p",
       "firstName": "Pedro",
       "lastName": "González",
       "position": "AM",
-      "rating": 87,
-      "slot": "AM"
+      "slot": "AM",
+      "attributes": {
+        "attack": 92,
+        "defend": 74,
+        "transitionToAttack": 90,
+        "transitionToDefense": 76,
+        "ballControl": 96
+      }
     },
     {
       "id": "esp-yamal-l",
       "firstName": "Lamine",
       "lastName": "Yamal",
       "position": "RW",
-      "rating": 88,
-      "slot": "RW"
+      "slot": "RW",
+      "attributes": {
+        "attack": 90,
+        "defend": 56,
+        "transitionToAttack": 90,
+        "transitionToDefense": 58,
+        "ballControl": 92
+      }
     },
     {
       "id": "esp-morata-a",
       "firstName": "Álvaro",
       "lastName": "Morata",
       "position": "ST",
-      "rating": 80,
-      "slot": "ST"
+      "slot": "ST",
+      "attributes": {
+        "attack": 86,
+        "defend": 62,
+        "transitionToAttack": 80,
+        "transitionToDefense": 68,
+        "ballControl": 78
+      }
+    },
+    {
+      "id": "esp-raya-d",
+      "firstName": "David",
+      "lastName": "Raya",
+      "position": "GK",
+      "attributes": {
+        "attack": 28,
+        "defend": 84,
+        "transitionToAttack": 46,
+        "transitionToDefense": 80,
+        "ballControl": 70
+      }
+    },
+    {
+      "id": "esp-grimaldo-a",
+      "firstName": "Alejandro",
+      "lastName": "Grimaldo",
+      "position": "LB",
+      "attributes": {
+        "attack": 72,
+        "defend": 76,
+        "transitionToAttack": 80,
+        "transitionToDefense": 78,
+        "ballControl": 82
+      }
+    },
+    {
+      "id": "esp-cubarsi-p",
+      "firstName": "Pau",
+      "lastName": "Cubarsí",
+      "position": "CB",
+      "attributes": {
+        "attack": 52,
+        "defend": 82,
+        "transitionToAttack": 70,
+        "transitionToDefense": 80,
+        "ballControl": 86
+      }
+    },
+    {
+      "id": "esp-vivian-d",
+      "firstName": "Dani",
+      "lastName": "Vivian",
+      "position": "CB",
+      "attributes": {
+        "attack": 50,
+        "defend": 80,
+        "transitionToAttack": 64,
+        "transitionToDefense": 80,
+        "ballControl": 68
+      }
+    },
+    {
+      "id": "esp-ruiz-f",
+      "firstName": "Fabián",
+      "lastName": "Ruiz",
+      "position": "CM",
+      "attributes": {
+        "attack": 82,
+        "defend": 72,
+        "transitionToAttack": 80,
+        "transitionToDefense": 72,
+        "ballControl": 90
+      }
+    },
+    {
+      "id": "esp-merino-m",
+      "firstName": "Mikel",
+      "lastName": "Merino",
+      "position": "CM",
+      "attributes": {
+        "attack": 78,
+        "defend": 74,
+        "transitionToAttack": 80,
+        "transitionToDefense": 76,
+        "ballControl": 80
+      }
+    },
+    {
+      "id": "esp-olmo-d",
+      "firstName": "Dani",
+      "lastName": "Olmo",
+      "position": "AM",
+      "attributes": {
+        "attack": 88,
+        "defend": 64,
+        "transitionToAttack": 86,
+        "transitionToDefense": 66,
+        "ballControl": 90
+      }
+    },
+    {
+      "id": "esp-oyarzabal-m",
+      "firstName": "Mikel",
+      "lastName": "Oyarzabal",
+      "position": "ST",
+      "attributes": {
+        "attack": 84,
+        "defend": 66,
+        "transitionToAttack": 82,
+        "transitionToDefense": 70,
+        "ballControl": 78
+      }
+    },
+    {
+      "id": "esp-torres-f",
+      "firstName": "Ferran",
+      "lastName": "Torres",
+      "position": "RW",
+      "attributes": {
+        "attack": 82,
+        "defend": 58,
+        "transitionToAttack": 84,
+        "transitionToDefense": 62,
+        "ballControl": 78
+      }
     }
   ]
 }
