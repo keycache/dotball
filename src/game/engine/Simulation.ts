@@ -1,8 +1,8 @@
-import { PASSING, POSSESSION, SHOOTING, SIM, TRANSITION } from '../config/constants'
+import { MATCH, PASSING, POSSESSION, SHOOTING, SIM, TRANSITION } from '../config/constants'
 import { createKickoffSetup, defendingSides, type Half, type PitchSide } from '../entities/Team'
 import { PITCH } from '../models/pitch'
 import { placementQuality } from '../models/types'
-import type { BallState, PlayerState, Point, TeamDefinition } from '../models/types'
+import type { BallState, MatchPhase, PlayerState, Point, TeamDefinition } from '../models/types'
 import { buildRenderSnapshot } from '../rendering/buildRenderSnapshot'
 import type { RenderSnapshot } from '../rendering/renderSnapshot'
 import { nearestPlayer, stepBall } from '../systems/BallSystem'
@@ -20,6 +20,7 @@ import {
   type TeamStats,
 } from './matchEvents'
 import { createRandom, type Random } from './random'
+import { PenaltyShootout } from './PenaltyShootout'
 
 export const POSSESSION_BUCKET_SECONDS = 5
 
@@ -46,13 +47,17 @@ interface ActiveShot {
   saveAttempted: boolean
 }
 
-export type MatchPhase = 'PRE_MATCH' | 'FIRST_HALF' | 'HALF_TIME' | 'SECOND_HALF' | 'FULL_TIME'
+export type { MatchPhase }
 
 export interface SimulationOptions {
   /** Length of each half in simulation seconds; unlimited when omitted. */
   halfDurationSeconds?: number
   /** Wait in PRE_MATCH until start() is called instead of playing immediately. */
   startInPreMatch?: boolean
+  /** A tie after the second half goes to extra time and then a penalty shootout. */
+  requireWinner?: boolean
+  /** Length of each extra-time half in simulation seconds. */
+  extraTimeHalfSeconds?: number
 }
 
 /** Owns the mutable match state and advances it one fixed step at a time. */
@@ -65,7 +70,9 @@ export class Simulation {
   phase: MatchPhase
   halfElapsedSeconds = 0
   readonly halfDurationSeconds: number
-  /** Seconds each team has held the ball under control. */
+  readonly extraTimeHalfSeconds: number
+  private readonly requireWinner: boolean
+  private shootout?: PenaltyShootout /** Seconds each team has held the ball under control. */
   readonly possessionSeconds: Record<string, number>
   /** Controlled-ball seconds per team in consecutive buckets of match time. */
   readonly possessionBuckets: Record<string, number>[] = []
@@ -92,6 +99,8 @@ export class Simulation {
     options: SimulationOptions = {},
   ) {
     this.halfDurationSeconds = options.halfDurationSeconds ?? Infinity
+    this.extraTimeHalfSeconds = options.extraTimeHalfSeconds ?? MATCH.extraTimeHalfSeconds
+    this.requireWinner = options.requireWinner ?? false
     this.possessionSeconds = Object.fromEntries(teams.map((t) => [t.id, 0]))
     this.phase = options.startInPreMatch ? 'PRE_MATCH' : half === 1 ? 'FIRST_HALF' : 'SECOND_HALF'
     const setup = createKickoffSetup(teams, half)
@@ -105,7 +114,13 @@ export class Simulation {
 
   /** Whether the clock is running and players are in play. */
   get isPlaying(): boolean {
-    return this.phase === 'FIRST_HALF' || this.phase === 'SECOND_HALF'
+    return (
+      this.phase === 'FIRST_HALF' ||
+      this.phase === 'SECOND_HALF' ||
+      this.phase === 'EXTRA_TIME_1' ||
+      this.phase === 'EXTRA_TIME_2' ||
+      this.phase === 'PENALTIES'
+    )
   }
 
   /** Kicks off the first half from PRE_MATCH. */
@@ -116,28 +131,101 @@ export class Simulation {
   /** Leaves half-time: sides switch and the second half starts with Spain's kickoff. */
   startSecondHalf(): void {
     if (this.phase !== 'HALF_TIME') return
-    this.half = 2
-    this.sides = defendingSides(this.teams, 2)
+    this.beginPeriod(2, 'SECOND_HALF')
+  }
+
+  /** Leaves the break after a tied second half; extra time starts like a first half. */
+  startExtraTime(): void {
+    if (this.phase !== 'EXTRA_TIME_BREAK') return
+    this.beginPeriod(1, 'EXTRA_TIME_1')
+  }
+
+  /** Sides switch for the second extra-time half. */
+  startExtraTimeSecondHalf(): void {
+    if (this.phase !== 'EXTRA_TIME_HALF_TIME') return
+    this.beginPeriod(2, 'EXTRA_TIME_2')
+  }
+
+  private beginPeriod(half: Half, phase: MatchPhase): void {
+    this.half = half
+    this.sides = defendingSides(this.teams, half)
     this.halfElapsedSeconds = 0
-    this.phase = 'SECOND_HALF'
+    this.phase = phase
     this.restartTeamId = undefined
     this.resetToKickoff()
   }
 
-  /** Seconds left in the current half. */
+  private get periodSeconds(): number {
+    return this.phase === 'EXTRA_TIME_1' || this.phase === 'EXTRA_TIME_2'
+      ? this.extraTimeHalfSeconds
+      : this.halfDurationSeconds
+  }
+
+  /** Seconds left in the current half or extra-time half. */
   get remainingSeconds(): number {
-    return Math.max(0, this.halfDurationSeconds - this.halfElapsedSeconds)
+    return Math.max(0, this.periodSeconds - this.halfElapsedSeconds)
+  }
+
+  /** Penalty shootout tally; zero unless a shootout has been played. */
+  shootoutScore(teamId: string): number {
+    return this.shootout?.score(teamId) ?? 0
+  }
+
+  get penaltyShootout(): PenaltyShootout | undefined {
+    return this.shootout
+  }
+
+  /** Winning team once the match is over: higher score, else the shootout winner. */
+  get winnerId(): string | undefined {
+    if (this.phase !== 'FULL_TIME') return undefined
+    const [a, b] = this.teams
+    const diff = this.score(a.id) - this.score(b.id)
+    if (diff !== 0) return diff > 0 ? a.id : b.id
+    return this.shootout?.winnerTeamId
   }
 
   private endHalfIfTimeUp(): void {
-    if (this.halfElapsedSeconds < this.halfDurationSeconds) return
+    if (this.halfElapsedSeconds < this.periodSeconds) return
     this.activePass = undefined
     this.activeShot = undefined
-    this.phase = this.phase === 'FIRST_HALF' ? 'HALF_TIME' : 'FULL_TIME'
+    const tied = this.score(this.teams[0].id) === this.score(this.teams[1].id)
+    switch (this.phase) {
+      case 'FIRST_HALF':
+        this.phase = 'HALF_TIME'
+        break
+      case 'SECOND_HALF':
+        this.phase = this.requireWinner && tied ? 'EXTRA_TIME_BREAK' : 'FULL_TIME'
+        break
+      case 'EXTRA_TIME_1':
+        this.phase = 'EXTRA_TIME_HALF_TIME'
+        break
+      default:
+        if (tied) this.startShootout()
+        else this.phase = 'FULL_TIME'
+    }
+  }
+
+  private startShootout(): void {
+    this.phase = 'PENALTIES'
+    this.shootout = new PenaltyShootout(
+      this.teams,
+      this.players,
+      this.ball,
+      this.definitions,
+      this.random,
+      this.events,
+      () => this.elapsedSeconds,
+    )
+    this.possessionTeamId = undefined
   }
 
   step(dt: number = SIM.stepSeconds): void {
     if (!this.isPlaying) return
+    if (this.phase === 'PENALTIES') {
+      this.shootout!.step(dt)
+      if (this.shootout!.finished) this.phase = 'FULL_TIME'
+      return
+    }
     if (this.goalPauseSeconds > 0) {
       this.goalPauseSeconds -= dt
       if (this.goalPauseSeconds <= 0) this.restartAfterGoal()

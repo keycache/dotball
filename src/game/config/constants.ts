@@ -89,6 +89,29 @@ export const PASSING = {
 export const MATCH = {
   /** Length of each half in simulation seconds. */
   halfDurationSeconds: 30,
+  /** Length of each extra-time half in simulation seconds. */
+  extraTimeHalfSeconds: 30,
+} as const
+
+export const PENALTIES = {
+  /** Kicks per team before sudden death. */
+  kicksPerTeam: 5,
+  /** Kicker, ball and keeper settle before the kick. */
+  setupSeconds: 1.2,
+  /** The outcome stays on screen this long before the next kick. */
+  resultSeconds: 1.8,
+  /** The keeper's dive takes at least this long, even for a fast kick. */
+  minDiveSeconds: 0.45,
+  /** Aim error (units) is baseSigma + (100 - accuracy) * sigmaPerAccuracyPoint. */
+  baseSigma: 2,
+  sigmaPerAccuracyPoint: 0.4,
+  /** Kickers aim this share of the half goal-mouth width off centre. */
+  cornerShare: 0.7,
+  /** Chance a keeper dives to the left, right (equal) or stays central. */
+  centreDiveChance: 0.1,
+  /** Save chance when the keeper guesses the right side, before keeper and power adjustments. */
+  guessedSideSaveChance: 0.42,
+  wrongSideSaveChance: 0.05,
 } as const
 
 export const SHOOTING = {

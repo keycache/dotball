@@ -193,7 +193,17 @@ export interface BallState {
   intendedReceiverId?: string
 }
 
-export type MatchPhase = 'PRE_MATCH' | 'FIRST_HALF' | 'HALF_TIME' | 'SECOND_HALF' | 'FULL_TIME'
+export type MatchPhase =
+  | 'PRE_MATCH'
+  | 'FIRST_HALF'
+  | 'HALF_TIME'
+  | 'SECOND_HALF'
+  | 'EXTRA_TIME_BREAK'
+  | 'EXTRA_TIME_1'
+  | 'EXTRA_TIME_HALF_TIME'
+  | 'EXTRA_TIME_2'
+  | 'PENALTIES'
+  | 'FULL_TIME'
 
 export interface MatchState {
   phase: MatchPhase

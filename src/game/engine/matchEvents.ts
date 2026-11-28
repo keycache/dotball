@@ -10,6 +10,11 @@ export type MatchEventType =
   | 'GOAL'
   | 'TACKLE_ATTEMPT'
   | 'TACKLE_WON'
+  | 'PENALTY_TAKEN'
+  | 'PENALTY_SCORED'
+  | 'PENALTY_SAVED'
+  | 'PENALTY_MISSED'
+
 export interface MatchEvent {
   type: MatchEventType
   timeSeconds: number
@@ -67,6 +72,11 @@ export function computeShotStats(events: readonly MatchEvent[], teamId: string):
 /** Score derived from GOAL events: exactly one event per goal. */
 export function computeScore(events: readonly MatchEvent[], teamId: string): number {
   return countOf(events, teamId, 'GOAL')
+}
+
+/** Penalty shootout tally; shootout kicks are never counted as match goals or shots. */
+export function computeShootoutScore(events: readonly MatchEvent[], teamId: string): number {
+  return countOf(events, teamId, 'PENALTY_SCORED')
 }
 
 export interface TackleStats {

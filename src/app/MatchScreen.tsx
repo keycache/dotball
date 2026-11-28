@@ -35,6 +35,11 @@ const PHASE_LABELS: Record<MatchPhase, string> = {
   FIRST_HALF: '1st half',
   HALF_TIME: 'Half-time',
   SECOND_HALF: '2nd half',
+  EXTRA_TIME_BREAK: 'Extra time',
+  EXTRA_TIME_1: 'Extra time 1st half',
+  EXTRA_TIME_HALF_TIME: 'Extra time half-time',
+  EXTRA_TIME_2: 'Extra time 2nd half',
+  PENALTIES: 'Penalty shootout',
   FULL_TIME: 'Full-time',
 }
 
@@ -43,6 +48,11 @@ const STATS_TITLES: Record<MatchPhase, string> = {
   FIRST_HALF: 'Live team statistics',
   HALF_TIME: 'Half-time statistics',
   SECOND_HALF: 'Live team statistics',
+  EXTRA_TIME_BREAK: 'Team statistics',
+  EXTRA_TIME_1: 'Live team statistics',
+  EXTRA_TIME_HALF_TIME: 'Team statistics',
+  EXTRA_TIME_2: 'Live team statistics',
+  PENALTIES: 'Team statistics',
   FULL_TIME: 'Final statistics',
 }
 
