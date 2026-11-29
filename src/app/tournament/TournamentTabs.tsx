@@ -108,9 +108,19 @@ function FixtureRow({
       <span className="min-w-24 text-center font-mono">
         <ScoreLink fixture={fixture} href={href} />
       </span>
-      <span className="flex flex-1 items-center gap-2">
+      <span className="flex flex-1 items-center gap-2 whitespace-nowrap">
         <Flag teamId={fixture.teamIds[1]} />
         {name(fixture.teamIds[1])}
+      </span>
+      <span className="w-20 shrink-0 text-right text-sm">
+        {fixture.result &&
+          (href ? (
+            <Link to={href} className="text-emerald-300 underline">
+              Results
+            </Link>
+          ) : (
+            <span className="text-slate-400">Played</span>
+          ))}
       </span>
     </li>
   )

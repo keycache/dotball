@@ -40,10 +40,37 @@ export default function ShotMap({ shots, teams }: ShotMapProps) {
           )
         })}
       </svg>
-      <p className="mt-1 text-xs text-slate-400">
-        Goals gold · saved blue · missed grey. Outline shows the team (
-        {teams.map((t) => t.shortName).join(' / ')}); both teams are drawn attacking the right goal.
-      </p>
+      <div className="mt-2 flex flex-col gap-2 text-sm text-slate-200">
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-1">
+          <span className="font-semibold text-slate-300">Team (outline):</span>
+          {teams.map((t) => (
+            <span key={t.id} className="flex items-center gap-2">
+              <svg viewBox="0 0 20 20" className="h-5 w-5" aria-hidden="true">
+                <circle cx="10" cy="10" r="6" fill="none" stroke={t.primaryColor} strokeWidth="3" />
+              </svg>
+              {t.shortName}
+            </span>
+          ))}
+        </div>
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-1">
+          <span className="font-semibold text-slate-300">Shot result (fill):</span>
+          {(
+            [
+              ['GOAL', 'Goal'],
+              ['SAVED', 'Saved'],
+              ['MISSED', 'Missed'],
+            ] as const
+          ).map(([outcome, label]) => (
+            <span key={outcome} className="flex items-center gap-2">
+              <svg viewBox="0 0 20 20" className="h-5 w-5" aria-hidden="true">
+                <circle cx="10" cy="10" r="6" fill={OUTCOME_FILL[outcome]} />
+              </svg>
+              {label}
+            </span>
+          ))}
+        </div>
+        <p className="text-xs text-slate-400">Both teams are drawn attacking the right goal.</p>
+      </div>
     </div>
   )
 }

@@ -123,81 +123,84 @@ export function MatchReport({
             </button>
           ))}
         </div>
-        <div role="tabpanel" className="overflow-x-auto">
-          {activeTab === 'shots' && <ShotMap shots={shots} teams={[home, away]} />}
-          {activeTab === 'possession' && (
-            <PossessionTimeline
-              buckets={timeline}
-              teamNames={[home.shortName, away.shortName]}
-              colours={[home.primaryColor, away.primaryColor]}
-            />
-          )}
-          {activeTab === 'players' && (
-            <table className="w-full text-sm" aria-label="Player statistics">
-              <thead className="text-slate-400">
-                <tr>
-                  <th className="px-2 py-1 text-left">Player</th>
-                  <th className={cell}>G</th>
-                  <th className={cell}>Shots</th>
-                  <th className={cell}>Passes</th>
-                  <th className={cell}>Tackles</th>
-                </tr>
-              </thead>
-              <tbody>
-                {players.map((p) => (
-                  <tr key={p.playerId} className="border-t border-slate-700">
-                    <td className="px-2 py-1">
-                      {p.name}{' '}
-                      <span className="text-slate-500">
-                        {p.teamId === home.id ? home.shortName : away.shortName}
-                      </span>
-                    </td>
-                    <td className={cell}>{p.goals}</td>
-                    <td className={cell}>{p.shots}</td>
-                    <td className={cell}>
-                      {p.passesCompleted}/{p.passAttempts}
-                    </td>
-                    <td className={cell}>{p.tacklesWon}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          )}
-          {activeTab === 'ratings' && (
-            <>
-              <table className="w-full text-sm" aria-label="Ratings versus performance">
+        <div role="tabpanel" className="h-[40rem] max-h-[75vh] overflow-auto">
+          {/* Fixed height so switching tabs never resizes the page; short content is centred. */}
+          <div className="flex min-h-full flex-col justify-center">
+            {activeTab === 'shots' && <ShotMap shots={shots} teams={[home, away]} />}
+            {activeTab === 'possession' && (
+              <PossessionTimeline
+                buckets={timeline}
+                teamNames={[home.shortName, away.shortName]}
+                colours={[home.primaryColor, away.primaryColor]}
+              />
+            )}
+            {activeTab === 'players' && (
+              <table className="w-full text-sm" aria-label="Player statistics">
                 <thead className="text-slate-400">
                   <tr>
                     <th className="px-2 py-1 text-left">Player</th>
-                    <th className={cell}>Attr. avg</th>
-                    <th className={cell}>Performance</th>
-                    <th className={cell}>vs rating</th>
+                    <th className={cell}>G</th>
+                    <th className={cell}>Shots</th>
+                    <th className={cell}>Passes</th>
+                    <th className={cell}>Tackles</th>
                   </tr>
                 </thead>
                 <tbody>
-                  {players.map((p) => {
-                    const diff = Math.round(p.performance * 10 - p.attributeAverage)
-                    return (
-                      <tr key={p.playerId} className="border-t border-slate-700">
-                        <td className="px-2 py-1">{p.name}</td>
-                        <td className={cell}>{p.attributeAverage}</td>
-                        <td className={cell}>{(p.performance * 10).toFixed(0)}</td>
-                        <td
-                          className={`${cell} ${diff >= 0 ? 'text-emerald-300' : 'text-rose-300'}`}
-                        >
-                          {diff >= 0 ? `+${diff}` : diff}
-                        </td>
-                      </tr>
-                    )
-                  })}
+                  {players.map((p) => (
+                    <tr key={p.playerId} className="border-t border-slate-700">
+                      <td className="px-2 py-1">
+                        {p.name}{' '}
+                        <span className="text-slate-500">
+                          {p.teamId === home.id ? home.shortName : away.shortName}
+                        </span>
+                      </td>
+                      <td className={cell}>{p.goals}</td>
+                      <td className={cell}>{p.shots}</td>
+                      <td className={cell}>
+                        {p.passesCompleted}/{p.passAttempts}
+                      </td>
+                      <td className={cell}>{p.tacklesWon}</td>
+                    </tr>
+                  ))}
                 </tbody>
               </table>
-              <p className="mt-1 text-xs text-slate-400">
-                Performance is scaled 0–100 from goals, shots, passes, tackles, interceptions and
-                saves.
-              </p>
-            </>
-          )}
+            )}
+            {activeTab === 'ratings' && (
+              <>
+                <table className="w-full text-sm" aria-label="Ratings versus performance">
+                  <thead className="text-slate-400">
+                    <tr>
+                      <th className="px-2 py-1 text-left">Player</th>
+                      <th className={cell}>Attr. avg</th>
+                      <th className={cell}>Performance</th>
+                      <th className={cell}>vs rating</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {players.map((p) => {
+                      const diff = Math.round(p.performance * 10 - p.attributeAverage)
+                      return (
+                        <tr key={p.playerId} className="border-t border-slate-700">
+                          <td className="px-2 py-1">{p.name}</td>
+                          <td className={cell}>{p.attributeAverage}</td>
+                          <td className={cell}>{(p.performance * 10).toFixed(0)}</td>
+                          <td
+                            className={`${cell} ${diff >= 0 ? 'text-emerald-300' : 'text-rose-300'}`}
+                          >
+                            {diff >= 0 ? `+${diff}` : diff}
+                          </td>
+                        </tr>
+                      )
+                    })}
+                  </tbody>
+                </table>
+                <p className="mt-1 text-xs text-slate-400">
+                  Performance is scaled 0–100 from goals, shots, passes, tackles, interceptions and
+                  saves.
+                </p>
+              </>
+            )}
+          </div>
         </div>
       </div>
 

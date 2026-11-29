@@ -68,7 +68,7 @@ describe('tournament start and hub', () => {
     fireEvent.click(await screen.findByRole('link', { name: /^Match report/ }))
     expect(screen.getByLabelText('Final score')).toBeInTheDocument()
     expect(screen.getByRole('tab', { name: 'Possession timeline' })).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('link', { name: 'Continue' }))
+    fireEvent.click(screen.getByRole('link', { name: 'Back to tournament' }))
     expect(screen.getByText(/Next match · Group A, Matchday 1/)).toBeInTheDocument()
   }, 20000)
 

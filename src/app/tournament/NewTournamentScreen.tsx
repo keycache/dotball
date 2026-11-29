@@ -4,9 +4,8 @@ import { ALL_TEAMS, findTeam } from '../../data/loadTeams'
 import Flag from '../../components/Flag'
 import { createRandom } from '../../game/engine/random'
 import { DEFAULT_TOURNAMENT_HALF_SECONDS, createTournament } from '../../tournament/tournament'
+import { HALF_OPTIONS } from '../flow/halfDurations'
 import { useTournament } from './useTournament'
-
-const HALF_OPTIONS = [30, 60, 90, 120] as const
 
 const newDraw = (half: number) =>
   createTournament(ALL_TEAMS, createRandom(Math.floor(Math.random() * 2 ** 31)), half)

@@ -24,7 +24,7 @@ export default function TournamentMatchReportScreen() {
           to={hub}
           className="rounded bg-emerald-600 px-4 py-2 font-semibold text-white hover:bg-emerald-500"
         >
-          {inHistory ? 'Back to tournament' : 'Continue'}
+          Back to tournament
         </Link>
       </div>
     </MatchReport>

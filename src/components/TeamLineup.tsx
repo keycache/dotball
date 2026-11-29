@@ -1,10 +1,11 @@
-import { ATTRIBUTE_KEYS, type TeamDefinition } from '../game/models/types'
+import { ATTRIBUTE_LABELS } from './attributeLabels'
+import type { TeamDefinition } from '../game/models/types'
 
 interface TeamLineupProps {
   team: TeamDefinition
   formationName: string
   kickoffNote: string
-  /** Show the five attributes (ATT · DEF · T→A · T→D · BC) beside each overall rating. */
+  /** Show the eight attribute columns beside each overall rating. */
   showAttributes?: boolean
 }
 
@@ -34,6 +35,23 @@ export default function TeamLineup({
         <span className="ml-auto text-sm text-slate-300">{formationName}</span>
       </header>
       <p className="mb-2 text-xs text-slate-400">{kickoffNote}</p>
+      {showAttributes && (
+        <div
+          aria-hidden="true"
+          className="mb-1 flex items-center gap-2 border-b border-slate-700 pb-1 text-[11px] font-semibold uppercase tracking-wide text-slate-400"
+        >
+          <span className="w-8 text-center">Pos</span>
+          <span className="flex-1">Player</span>
+          <span className="hidden gap-1 sm:flex">
+            {ATTRIBUTE_LABELS.map((a) => (
+              <span key={a.key} className="w-8 text-center">
+                {a.short}
+              </span>
+            ))}
+          </span>
+          <span className="w-8 text-right text-slate-200">Ovr</span>
+        </div>
+      )}
       <ul className="space-y-1">
         {team.players.map((player) => (
           <li key={player.id} className="flex items-center gap-2 text-sm">
@@ -42,14 +60,18 @@ export default function TeamLineup({
             </span>
             <span className="flex-1 truncate">{player.name}</span>
             {showAttributes && (
-              <span
-                className="hidden text-xs tabular-nums text-slate-400 sm:inline"
-                title="Attack / Defend / Transition to attack / Transition to defense / Ball control / Accuracy / Pace / Shot power"
-              >
-                {ATTRIBUTE_KEYS.map((key) => player.attributes[key]).join(' · ')}
+              <span className="hidden gap-1 text-xs tabular-nums text-slate-400 sm:flex">
+                {ATTRIBUTE_LABELS.map((a) => (
+                  <span key={a.key} className="w-8 text-center" title={a.name}>
+                    {player.attributes[a.key]}
+                  </span>
+                ))}
               </span>
             )}
-            <span className="tabular-nums text-slate-300" title="Approximate gameplay rating">
+            <span
+              className="w-8 text-right font-semibold tabular-nums text-white"
+              title="Overall rating"
+            >
               {player.rating}
             </span>
           </li>

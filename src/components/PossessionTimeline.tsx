@@ -44,9 +44,24 @@ export default function PossessionTimeline({
           </g>
         ))}
       </svg>
-      <p className="mt-1 text-xs text-slate-400">
-        Each bar is 5 seconds of match time: {teamNames[0]} on top, {teamNames[1]} below.
-      </p>
+      <div className="mt-2 flex flex-col gap-2 text-sm text-slate-200">
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-1">
+          {teamNames.map((name, i) => (
+            <span key={name} className="flex items-center gap-2">
+              <span
+                aria-hidden="true"
+                className="h-4 w-4 rounded-sm border border-white/40"
+                style={{ backgroundColor: colours[i] }}
+              />
+              {name} {i === 0 ? '(top of each bar)' : '(bottom of each bar)'}
+            </span>
+          ))}
+        </div>
+        <p className="text-xs text-slate-400">
+          Each bar is 5 seconds of match time. Its height is split by each team's share of the time
+          they had the ball.
+        </p>
+      </div>
     </div>
   )
 }
